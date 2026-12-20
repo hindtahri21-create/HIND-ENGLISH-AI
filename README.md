@@ -22,7 +22,7 @@ You need **Python 3.10 or newer** ([python.org/downloads](https://www.python.org
 
 1. Download the project (GitHub: **Code > Download ZIP**) and extract it.
 2. Double-click **`start_windows.bat`**.
-   The first run creates a virtual environment and installs the requirements (about 1 minute). Then it opens http://127.0.0.1:5000 in your browser.
+   The first run creates a virtual environment and installs the requirements (about 1 minute). Then the app opens in its own window.
 
 ### Option B: terminal (VS Code)
 
@@ -35,7 +35,9 @@ pip install -r requirements.txt
 python run.py
 ```
 
-Open **http://127.0.0.1:5000** in **Google Chrome** or **Microsoft Edge**. Create your account, then take the placement test.
+The app opens in **its own window** (Edge or Chrome in app mode: no address bar, no tabs; microphone and audio work). **Closing the window stops the app.** Create your account, then take the placement test.
+
+To run it as a normal website instead: `python run.py --server`, then open http://127.0.0.1:5000.
 
 > If PowerShell refuses `venv\Scripts\activate`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use the "Command Prompt" terminal instead.
 

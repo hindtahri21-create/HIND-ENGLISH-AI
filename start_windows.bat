@@ -9,6 +9,5 @@ if not exist venv (
 ) else (
   call venv\Scripts\activate
 )
-start "" cmd /c "timeout /t 3 >nul & start http://127.0.0.1:5000"
 python run.py
 pause
