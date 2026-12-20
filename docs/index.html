@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060A1C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HIND ENGLISH">
+  <meta name="description" content="Personal English teacher from A0 to B2 with Darija explanations.">
+  <title>HIND ENGLISH AI</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/shell.css"><link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/mobile.css">
+  <script>try{var d=JSON.parse(localStorage.getItem("hind-english-ai"));if(d&&d.user&&d.user.theme)document.documentElement.dataset.theme=d.user.theme;}catch(e){}</script>
+</head>
+<body>
+<div id="welcome" hidden></div>
+<div id="app-shell" hidden>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="logo" href="#/dashboard"><span class="brandmark"></span><span class="name">HIND<br>ENGLISH AI</span><span class="tag">Learn · Practice · Speak</span></a>
+    <nav class="side-nav">
+      <a href="#/dashboard" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+      <a href="#/lessons" data-nav="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/></svg><span>My Lessons</span></a>
+      <a href="#/tutor" data-nav="tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/></svg><span>AI Tutor</span></a>
+      <a href="#/vocab" data-nav="vocab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="m9 13 2.5-6 2.5 6M9.8 11h3.4"/></svg><span>Vocabulary</span></a>
+      <a href="#/grammar" data-nav="grammar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6.5a2.5 2.5 0 1 1 3.5 3.5H21v4h-2.5a2.5 2.5 0 1 0 0 3.5V21h-4v-2.5a2.5 2.5 0 1 0-3.5 0V21H7v-4H4.5a2.5 2.5 0 1 1 0-3.5H7V10h4V6.5a2.5 2.5 0 0 1 4 0z"/></svg><span>Grammar</span></a>
+      <a href="#/speaking" data-nav="speaking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg><span>Speaking</span></a>
+      <a href="#/listening" data-nav="listening"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span>Listening</span></a>
+      <a href="#/tests" data-nav="tests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span>Tests &amp; Exams</span></a>
+      <a href="#/progress" data-nav="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span>Progress</span></a>
+      <a href="#/settings" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="side-level"><span class="k">Your current level</span><span class="v" data-user-level>A0</span><svg class="bars" id="side-bars" viewBox="0 0 40 32" width="40" height="32"></svg><span class="n" data-level-name></span><small data-level-cert></small></div>
+  </aside>
+  <div class="scrim" data-drawer-close></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="round-btn menu-btn" type="button" data-drawer-open aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <form class="search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Search lessons, words, grammar…" aria-label="Search"></form>
+      <div class="top-actions">
+        <button class="round-btn search-toggle" type="button" data-search-toggle aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></svg></button>
+        <button class="round-btn" type="button" data-theme-toggle aria-label="Switch theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        <div class="dropdown" data-dropdown><button class="round-btn" type="button" data-dropdown-toggle aria-label="Reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot" id="notif-dot" hidden></span></button>
+          <div class="dropdown-menu" role="menu"><h4>Reminders</h4><div id="notif-list"></div></div></div>
+        <div class="dropdown" data-dropdown><button class="user-btn" type="button" data-dropdown-toggle><span class="avatar" data-user-initial>H</span><span class="who"><strong data-user-name></strong><span><span data-user-level></span> learner</span></span></button>
+          <div class="dropdown-menu" role="menu" style="min-width:200px"><a href="#/progress">My progress</a><a href="#/settings">Settings</a></div></div>
+      </div>
+    </header>
+    <main class="content" id="main"></main>
+  </div>
+</div>
+<nav class="mobile-bar" aria-label="Mobile navigation">
+  <a href="#/dashboard" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Home</a>
+  <a href="#/lessons" data-nav="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/></svg>Lessons</a>
+  <a href="#/tutor" data-nav="tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 4h6"/></svg>Tutor</a>
+  <a href="#/speaking" data-nav="speaking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>Speak</a>
+  <a href="#/vocab" data-nav="vocab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Words</a>
+</nav>
+</div>
+<script>
+  window.BRANDMARK = '<svg viewBox="0 0 64 48" aria-hidden="true"><defs><linearGradient id="lga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#2F7BFF"/></linearGradient><linearGradient id="lgb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2F7BFF"/></linearGradient></defs><path d="M32 10c-7-5-16-6-26-4v34c10-2 19-1 26 4z" fill="url(#lga)"/><path d="M32 10c7-5 16-6 26-4v34c-10-2-19-1-26 4z" fill="url(#lgb)"/><path d="M32 10v34" stroke="#0A1029" stroke-width="2"/><path d="M12 14c6-1 11 0 15 2M12 20c6-1 11 0 15 2M37 16c4-2 9-3 15-2M37 22c4-2 9-3 15-2" stroke="rgba(255,255,255,.55)" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  document.querySelector(".logo .brandmark").innerHTML = window.BRANDMARK;
+</script>
+<script src="js/content.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/views.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

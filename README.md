@@ -16,6 +16,21 @@ A personal English teacher that takes a Moroccan Darija speaker from absolute be
 
 ---
 
+## Phone app (no PC needed)
+
+The `docs/` folder is a phone version of the app, published with GitHub Pages:
+
+**https://hindtahri21-create.github.io/hind-english-ai/**
+
+- **Add it to your home screen.** On iPhone: open the link in **Safari**, then **Share › Add to Home Screen**. On Android: open it in **Chrome**, then **⋮ › Add to Home screen**.
+- **What it includes:** the same 50 lessons, grammar, vocabulary with spaced repetition, quizzes, end-of-level exams with the same pass rules, listening, speaking, the offline teacher and progress tracking.
+- **Your data:** progress is stored **on the phone only** and is separate from the PC version. Use **Settings › Download backup** regularly.
+- **Offline:** after the first visit it also works without internet.
+- **Microphone:** speech recognition depends on the phone's browser. If it's unavailable, every speaking task lets you type instead. On iPhone, the microphone may only work when the app is opened in Safari rather than from the home-screen icon.
+- **Updating the content:** after you change lessons or words in Python, run `python scripts/build_mobile.py`, then commit and push.
+
+---
+
 ## 1. Install and run on Windows
 
 You need **Python 3.10 or newer** ([python.org/downloads](https://www.python.org/downloads/)). During installation, tick **"Add python.exe to PATH"**.

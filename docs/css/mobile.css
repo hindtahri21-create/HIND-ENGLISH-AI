@@ -1,0 +1,16 @@
+/* Phone-app additions on top of the shared design system. */
+.logo .brandmark svg { width: 58px; height: 44px; filter: drop-shadow(0 6px 14px rgba(47, 123, 255, .45)); }
+#welcome .brand svg { width: 46px; height: 35px; }
+a.stat-card { color: inherit; text-decoration: none; }
+.topbar { padding-top: max(var(--s4), env(safe-area-inset-top)); }
+@media (max-width: 860px) {
+  .topbar { padding-top: max(10px, env(safe-area-inset-top)); }
+  .sidebar { padding-top: max(var(--s5), env(safe-area-inset-top)); }
+  input, select, textarea { font-size: 16px; } /* stops iOS from zooming into fields */
+}
+@media (display-mode: standalone) { body { overscroll-behavior-y: none; } }
+@media (max-width: 600px) {
+  .chat-head { flex-wrap: wrap; gap: 6px; }
+  .chat-head .muted { display: none; }
+  .chat-head .row { gap: 10px; }
+}
