@@ -15,7 +15,7 @@ from assessments.engine import KIND_LABELS, create_session
 from assessments.questions import public
 from learning.content.grammar import GRAMMAR_BY_ID, GRAMMAR_TOPICS
 from learning.content.scenarios import SCENARIOS, SCENARIOS_BY_ID
-from learning.content.skills import LISTENING_BY_ID, READINGS_BY_ID
+from learning.content.skills import LISTENING, LISTENING_BY_ID, READINGS, READINGS_BY_ID
 from learning.content.vocabulary import VOCAB_BY_KEY, VOCAB_TOPICS, words_for_topic
 from learning.curriculum import LESSONS, LESSONS_BY_ID, LEVEL_INFO, lessons_for_level, modules_for_level
 from progress import analytics, tracker
@@ -38,22 +38,46 @@ def index():
 @bp.route("/dashboard")
 @login_required
 def dashboard():
-    u = current_user
-    scores = analytics.skill_scores(u)
-    done, total = analytics.lesson_completion(u, u.working_level)
-    vs = analytics.vocab_stats(u)
-    _, grammar_avg = analytics.grammar_overview(u)
-    pron = analytics.pronunciation_trend(u, 10)
-    ctx = dict(
-        scores=scores, labels=analytics.SKILL_LABELS, lessons_done=done, lessons_total=total,
-        overall_done=LessonProgress.query.filter_by(user_id=u.id, status="completed").count(),
-        overall_total=len(LESSONS), vocab=vs, grammar_avg=grammar_avg,
-        streak=tracker.streak(u), today_xp=tracker.today_xp(u), week=analytics.xp_by_day(u, 7),
-        next_lesson=analytics.recommended_lesson(u), weaknesses=analytics.weaknesses(u)[:5],
-        b2=analytics.b2_estimate(u), pron_avg=round(sum(p.score for p in pron) / len(pron)) if pron else None,
-        readiness=analytics.level_readiness(u, u.working_level),
-    )
-    return render_template("pages/dashboard.html", **ctx)
+    from progress.dashboard import dashboard_data
+    return render_template("pages/dashboard.html", d=dashboard_data(current_user))
+
+
+@bp.route("/speaking")
+@login_required
+def speaking():
+    from learning.content.skills import SPEAKING_PROMPTS
+    level = current_user.working_level
+    repeat = [l["text"] for l in LISTENING if l["level"] == level][:3]
+    return render_template("pages/speaking.html", scenarios=SCENARIOS, sets=PRONUNCIATION_SETS,
+                           prompts=SPEAKING_PROMPTS[level], repeat=repeat, unlocked=level_unlocked,
+                           score=analytics.skill_scores(current_user))
+
+
+@bp.route("/listening")
+@login_required
+def listening():
+    levels = [l for l in LEVELS if level_unlocked(l)]
+    items = {lvl: [x for x in LISTENING if x["level"] == lvl] for lvl in levels}
+    readings = [r for r in READINGS if r["level"] in levels]
+    return render_template("pages/listening.html", items=items, readings=readings,
+                           score=analytics.skill_scores(current_user).get("listening"))
+
+
+@bp.route("/search")
+@login_required
+def search():
+    q = (request.args.get("q") or "").strip()
+    results = dict(lessons=[], grammar=[], words=[], scenarios=[])
+    if len(q) >= 2:
+        low = q.lower()
+        results["lessons"] = [l for l in LESSONS if low in l["title"].lower() or low in (l["vocab_title"] or "").lower()][:12]
+        results["grammar"] = [t for t in GRAMMAR_TOPICS if low in t["title"].lower() or low in t["summary"].lower()][:12]
+        results["words"] = [w for w in VOCAB_BY_KEY.values()
+                            if low in w["word"].lower() or q in w["darija"] or low in w["definition"].lower()][:24]
+        results["scenarios"] = [s for s in SCENARIOS if low in s["title"].lower() or low in s["description"].lower()][:8]
+    owned = {c.word_key for c in UserWord.query.filter_by(user_id=current_user.id).all()}
+    return render_template("pages/search.html", q=q, r=results, total=sum(len(v) for v in results.values()),
+                           owned=owned, unlocked=level_unlocked)
 
 
 @bp.route("/placement")

@@ -90,8 +90,15 @@ def _setup_context(app):
     def inject():
         provider_on = app.config.get("AI_PROVIDER") == "openai_compatible" and bool(app.config.get("AI_MODEL"))
         dmode = current_user.effective_darija_mode() if current_user.is_authenticated else "full"
+        notes = []
+        if current_user.is_authenticated and request.endpoint and not request.endpoint.startswith("api."):
+            from progress.dashboard import notifications
+            try:
+                notes = notifications(current_user)
+            except Exception:  # never break a page because of reminders
+                app.logger.exception("Could not build notifications")
         return dict(csrf_token=csrf_token, LEVELS=LEVELS, LEVEL_INFO=LEVEL_INFO, ai_online=provider_on,
-                    darija_mode=dmode, show_darija=dmode != "minimal")
+                    darija_mode=dmode, show_darija=dmode != "minimal", notifications=notes)
 
 
 def _setup_errors(app):

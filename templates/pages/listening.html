@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "partials/widgets.html" import say %}
+{% block title %}Listening{% endblock %}
+{% block crumbs %}Listening{% endblock %}
+{% block content_class %}narrow{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Listening</h1>
+  <p>Play each recording, at normal speed first, then slowly if you need it. Answer the question or write what you hear. Every answer updates your listening score{% if score is not none %} (now <strong>{{ score|round|int }}%</strong>){% endif %}.</p>
+</div>
+
+{% for lvl, list in items.items() %}
+<section class="module">
+  <div class="module-head"><h2>{{ lvl }}: {{ LEVEL_INFO[lvl].name }}</h2><span class="small muted">{{ list|length }} recordings</span></div>
+  <div class="stack">
+    {% for it in list %}
+      {% if it.dictation %}
+      <div class="dictation sub" data-text="{{ it.text }}">
+        <p style="font-weight:600">Dictation: write exactly what you hear.</p>
+        <div class="row" style="margin-bottom:12px"><button class="btn" data-say="{{ it.text }}" type="button">Play</button><button class="btn ghost" data-say="{{ it.text }}" data-slow="1" type="button">Play slowly</button></div>
+        <form class="row"><input type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px" placeholder="Type what you hear" aria-label="Your dictation"><button class="btn primary">Check</button></form>
+        <div class="result" aria-live="polite"></div>
+      </div>
+      {% else %}
+      <div class="mc-inline sub" data-answer="{{ it.answer }}" data-explain="Audio: “{{ it.text }}”" data-skill="listening">
+        <div class="row" style="margin-bottom:12px"><button class="btn" data-say="{{ it.text }}" type="button">Play</button><button class="btn ghost" data-say="{{ it.text }}" data-slow="1" type="button">Play slowly</button></div>
+        <div style="font-weight:600">{{ it.question }}</div>
+        <div class="mcq">{% for o in it.options %}<button type="button" class="opt"><span class="k">{{ 'ABC'[loop.index0] }}</span><span>{{ o }}</span></button>{% endfor %}</div>
+        <div class="feedback" aria-live="polite"></div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+<section class="module">
+  <div class="module-head"><h2>Listen to the reading texts</h2></div>
+  <div class="stack">
+    {% for r in readings %}
+      <details class="sub">
+        <summary class="row between" style="cursor:pointer"><span><span class="lvl">{{ r.level }}</span> <strong>{{ r.title }}</strong></span>
+          <span class="row">{{ say(r.text) }}{{ say(r.text, True) }}</span></summary>
+        <p style="margin-top:12px">{{ r.text }}</p>
+      </details>
+    {% endfor %}
+  </div>
+  <p class="small muted" style="margin-top:12px">Tip: listen first without reading, then open the text to check what you missed.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/practice.js') }}"></script>{% endblock %}

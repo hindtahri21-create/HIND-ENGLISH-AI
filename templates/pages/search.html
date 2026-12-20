@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "partials/widgets.html" import say %}
+{% block title %}Search{% endblock %}
+{% block crumbs %}Search{% endblock %}
+{% block content_class %}narrow{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% if q %}Results for “{{ q }}”{% else %}Search{% endif %}</h1>
+  <p>{% if q|length < 2 %}Type at least 2 letters to search lessons, grammar topics, words (English or Darija) and speaking scenarios.{% elif not total %}Nothing found. Try another word, for example “past”, “meeting” or “interview”.{% else %}{{ total }} result{{ '' if total == 1 else 's' }}.{% endif %}</p>
+</div>
+
+{% if r.lessons %}<section class="module"><div class="module-head"><h2>Lessons</h2></div><div class="lessons">
+  {% for l in r.lessons %}<a class="lesson-row {{ 'locked' if not unlocked(l.level) }}" href="{{ url_for('pages.lesson', lesson_id=l.id) }}"><span class="idx">{{ l.level }}</span><span><span class="t">{{ l.title }}</span><br><span class="m">{{ l.module_title }}</span></span><span></span></a>{% endfor %}
+</div></section>{% endif %}
+
+{% if r.grammar %}<section class="module"><div class="module-head"><h2>Grammar</h2></div><div class="lessons">
+  {% for t in r.grammar %}<a class="lesson-row" href="{{ url_for('pages.grammar_topic', topic_id=t.id) }}"><span class="idx">{{ t.level }}</span><span><span class="t">{{ t.title }}</span><br><span class="m">{{ t.summary|truncate(100) }}</span></span><span></span></a>{% endfor %}
+</div></section>{% endif %}
+
+{% if r.words %}<section class="module"><div class="module-head"><h2>Words</h2></div><div class="words">
+  {% for w in r.words %}<div class="word">
+    <div class="w"><span>{{ w.word }} <span class="pos">{{ w.level }}</span></span>{{ say(w.word) }}</div>
+    {% if show_darija %}<div class="darija">{{ w.darija }}</div>{% endif %}
+    <div class="def">{{ w.definition }}</div>
+    {% if w.key not in owned %}<button class="btn sm ghost" data-add-words="{{ w.key }}" style="justify-self:start">Add to deck</button>{% else %}<span class="small faint">In your deck</span>{% endif %}
+  </div>{% endfor %}
+</div></section>{% endif %}
+
+{% if r.scenarios %}<section class="module"><div class="module-head"><h2>Speaking scenarios</h2></div><div class="scenario-list">
+  {% for s in r.scenarios %}<a class="scenario" href="{{ url_for('pages.conversation_room', scenario_id=s.id) }}"><span class="row between"><h3>{{ s.title }}</h3><span class="lvl">{{ s.level }}</span></span><p>{{ s.description }}</p></a>{% endfor %}
+</div></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/widgets.html" import speak_box, free_speak %}
+{% block title %}Speaking{% endblock %}
+{% block crumbs %}Speaking{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Speaking</h1>
+  <p>Three ways to practise: talk with the teacher in real situations, train difficult sounds, or answer quick questions out loud. {% if score.speaking is not none %}Your speaking score: <strong>{{ score.speaking|round|int }}%</strong>.{% endif %}{% if score.pronunciation is not none %} Pronunciation: <strong>{{ score.pronunciation|round|int }}%</strong>.{% endif %}</p>
+</div>
+
+<section class="panel" style="margin-bottom:24px">
+  <div class="panel-head"><h2 style="font-size:1.15rem">Quick practice at {{ current_user.working_level }}</h2><span class="small muted">Press Record, speak, and get corrections</span></div>
+  <div class="grid g-2">
+    <div class="stack">
+      <h4 class="muted" style="font-weight:600">Repeat after the teacher</h4>
+      {% for s in repeat %}{{ speak_box(s) }}{% endfor %}
+    </div>
+    <div class="stack">
+      <h4 class="muted" style="font-weight:600">Answer the question</h4>
+      {% for p in prompts %}{{ free_speak(p) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="module">
+  <div class="module-head"><h2>Conversations with the AI teacher</h2><a class="small" href="{{ url_for('pages.conversation') }}">See all by category</a></div>
+  <div class="scenario-list">
+    {% for s in scenarios %}
+      <a class="scenario" href="{{ url_for('pages.conversation_room', scenario_id=s.id) }}">
+        <span class="row between"><h3>{{ s.title }}</h3><span class="lvl">{{ s.level }}</span></span>
+        <p>{{ s.description }}</p>
+        {% if not unlocked(s.level) %}<p class="small" style="color:var(--saffron)">Above your current level</p>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="module">
+  <div class="module-head"><h2>Pronunciation training</h2><a class="small" href="{{ url_for('pages.pronunciation') }}">Your pronunciation trend</a></div>
+  <div class="scenario-list" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
+    {% for p in sets %}
+      <a class="scenario" href="{{ url_for('pages.pronunciation_set', set_id=p.id) }}">
+        <span class="small muted">{{ p.category }}</span><h3>{{ p.title }}</h3><p>{{ p['items']|length }} items</p>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/practice.js') }}"></script>{% endblock %}

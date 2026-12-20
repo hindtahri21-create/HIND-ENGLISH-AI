@@ -10,6 +10,8 @@ A personal English teacher that takes a Moroccan Darija speaker from absolute be
 - **Real-life scenarios:** 15 role-plays, from shopping to salary negotiation, plus an engineering track (CAD design reviews, BIW, technical problems, international clients, technical interviews).
 - **Honest assessment:** placement test, daily, weekly and monthly quizzes, mock CEFR tests and end-of-level exams. A level is certified **only** with 70% overall **and** at least 60% in each of grammar, vocabulary, reading, listening, writing and speaking. Finishing lessons never unlocks a level.
 - **Progress analytics:** 8 skills tracked separately, history charts, weekly report, weak points, strengths, repeated mistakes, forgotten words, and an automatic 7-day plan.
+- **Dashboard:** welcome banner, overall progress ring, level, streak, vocabulary, grammar and speaking cards, a weekly chart (this week or last week), your learning path (completed, current, up next, locked), weaknesses, next lesson, a B2 time estimate at your real pace, and quick actions. Every number comes from your database. When something isn't measured yet, the card says so instead of showing a made-up value.
+- **Search and reminders:** the top bar searches lessons, grammar, words (English or Darija) and scenarios. The bell lists real reminders: words due, daily goal, exam ready, repeated mistakes.
 - **Professional product basics:** accounts with hashed passwords, CSRF protection, dark and light themes, responsive layout (desktop and mobile), backup and restore, logging, and an automated test suite.
 
 ---
@@ -134,10 +136,11 @@ HIND-ENGLISH-AI/
 │   ├── srs.py              # spaced repetition (SM-2 variant)
 │   └── content/            # grammar.py, vocabulary.py, skills.py, scenarios.py
 ├── assessments/            # question generation, grading, level rules, writing evaluation
-├── progress/               # tracker (XP, streaks, mastery, mistakes) and analytics (reports, plan)
+├── progress/               # tracker (XP, streaks, mastery, mistakes), analytics (reports, plan), dashboard (dashboard data, reminders)
 ├── speech/                 # word-level speech scoring + pronunciation sets
 ├── templates/              # Jinja2 pages
-├── static/                 # css/app.css (design system), js/ (speech, charts, quiz, tutor...)
+├── static/css/             # app.css (tokens + components), shell.css (sidebar, top bar, mobile menu), dashboard.css
+├── static/js/              # ui.js (menus, animations), dashboard.js, speech.js, charts.js, quiz.js, tutor.js, vocab.js, practice.js
 ├── database/  logs/  backups/
 ├── scripts/backup_db.py
 └── tests/                  # pytest suite

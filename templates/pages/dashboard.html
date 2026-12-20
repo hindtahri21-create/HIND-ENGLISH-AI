@@ -1,114 +1,206 @@
 {% extends "base.html" %}
+{% from "partials/icons.html" import icon, level_bars %}
+{% from "partials/art.html" import skyline, mountain %}
 {% block title %}Dashboard{% endblock %}
-{% block crumbs %}Dashboard{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
 {% block content %}
-<section class="hello">
-  <div>
-    <h1>Welcome back, {{ current_user.name }}.</h1>
-    <p>{% if not current_user.placement_done %}Take the placement test first so lessons match your real level.{% elif next_lesson %}Your next step is ready: {{ next_lesson.title }}.{% else %}You finished every {{ current_user.working_level }} lesson. The level exam is next.{% endif %}</p>
-  </div>
-  <div class="row">
-    {% if not current_user.placement_done %}
-      <a class="btn primary lg" href="{{ url_for('pages.placement') }}">Take the placement test</a>
-    {% elif next_lesson %}
-      <a class="btn primary lg" href="{{ url_for('pages.lesson', lesson_id=next_lesson.id) }}">Continue learning</a>
-    {% else %}
-      <a class="btn primary lg" href="{{ url_for('pages.assessments') }}">Go to the {{ current_user.working_level }} exam</a>
-    {% endif %}
-  </div>
-</section>
+{% set lvl = d.level %}
+<div class="dash">
 
-<section class="panel" aria-labelledby="b2-title">
-  <div class="panel-head">
-    <h2 id="b2-title" style="font-size:1.05rem">Estimated progress toward B2</h2>
-    <span class="small muted">Certified: {{ current_user.certified_levels|join(', ') or 'none yet' }}</span>
-  </div>
-  <div class="dimline" id="dim"></div>
-  <div class="dim-caption">
-    <span>An estimate from lessons and skill scores. Only end-of-level exams certify a level.</span>
-    <span>{{ lessons_done }} of {{ lessons_total }} {{ current_user.working_level }} lessons done</span>
-  </div>
-</section>
+  {# ------------------------------------------------------------ banner + overall progress #}
+  <div class="dash-row row-hero">
+    <section class="banner" aria-labelledby="welcome">
+      <div class="banner-art" aria-hidden="true">{{ skyline('hero') }}</div>
+      <h1 id="welcome">Welcome back, {{ current_user.name }}!</h1>
+      <p>Let's continue your English journey towards B2.</p>
+      <div class="cta">
+        {% if not lvl.placement %}
+          <a class="btn-banner" href="{{ url_for('pages.placement') }}">Take the placement test {{ icon('chevron-right') }}</a>
+          <form method="post" action="{{ url_for('pages.placement_skip') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn-banner ghost">I'm a complete beginner</button></form>
+        {% elif d.next_lesson %}
+          <a class="btn-banner" href="{{ url_for('pages.lesson', lesson_id=d.next_lesson.id) }}">Continue Learning {{ icon('chevron-right') }}</a>
+        {% else %}
+          <a class="btn-banner" href="{{ url_for('pages.assessments') }}">Take the {{ lvl.code }} exam {{ icon('chevron-right') }}</a>
+        {% endif %}
+      </div>
+      {% if not lvl.placement %}<span class="sub-note">A 15-minute test sets the level you start from.</span>{% endif %}
+    </section>
 
-<section class="stats-strip" style="margin-top:24px" aria-label="Key numbers">
-  <div class="stat"><span class="v">{{ streak }} day{{ '' if streak == 1 else 's' }}</span><span class="k">Learning streak</span><span class="d">{{ 'Practise today to keep it' if today_xp == 0 else 'Active today' }}</span></div>
-  <div class="stat"><span class="v">{{ today_xp }} / {{ current_user.daily_goal_xp }}</span><span class="k">Today's XP goal</span><span class="d">{{ 'Goal reached' if today_xp >= current_user.daily_goal_xp else (current_user.daily_goal_xp - today_xp) ~ ' XP to go' }}</span></div>
-  <div class="stat"><span class="v">{{ overall_done }} / {{ overall_total }}</span><span class="k">Lessons completed</span><span class="d">A0 to B2 curriculum</span></div>
-  <div class="stat"><span class="v">{{ vocab.learned }}</span><span class="k">Words learned</span><span class="d">{{ vocab.mastered }} mastered, {{ vocab.due }} due now</span></div>
-</section>
+    <section class="card overall" aria-labelledby="overall-title">
+      <div class="card-head" style="margin:0 0 6px;grid-column:1/-1"><h2 id="overall-title">Overall Progress</h2></div>
+      <div class="ring" role="img" aria-label="Estimated progress toward B2: {{ d.b2 }} percent">
+        <svg viewBox="0 0 120 120">
+          <defs><linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
+          <circle class="track" cx="60" cy="60" r="50" fill="none" stroke-width="11"/>
+          <circle class="arc" cx="60" cy="60" r="50" fill="none" stroke-width="11" stroke-linecap="round"
+                  stroke-dasharray="314.16" stroke-dashoffset="314.16" data-ring="{{ d.b2 }}"/>
+        </svg>
+        <div class="val"><span data-count="{{ d.b2 }}" data-suffix="%">{{ d.b2 }}%</span><small>to B2</small></div>
+      </div>
+      <div class="side">
+        <strong>{{ icon('signal') }}Studying {{ lvl.code }}</strong>
+        <p>{{ d.lessons_done }} of {{ d.lessons_total }} {{ lvl.code }} lessons done. An estimate: only exams certify a level.</p>
+        <svg class="spark" id="spark" viewBox="0 0 200 54" role="img" aria-label="Average score over the last 8 weeks"></svg>
+        <p style="margin:2px 0 0">Average score, last 8 weeks</p>
+      </div>
+    </section>
+  </div>
 
-<div class="grid g-main" style="margin-top:24px">
-  <div class="stack">
-    <section class="panel next-lesson">
-      {% if not current_user.placement_done %}
-        <span class="muted small">First step</span>
-        <h3>Placement test</h3>
-        <p class="muted">About 30 questions across all levels: grammar, vocabulary and listening. 15 minutes.</p>
-        <div class="row"><a class="btn primary" href="{{ url_for('pages.placement') }}">Start the test</a>
-        <form method="post" action="{{ url_for('pages.placement_skip') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost">I am a complete beginner</button></form></div>
-      {% elif next_lesson %}
-        <span class="muted small">Recommended next lesson, {{ next_lesson.level }}, {{ next_lesson.module_title }}</span>
-        <h3>{{ next_lesson.title }}</h3>
-        <p class="muted">{% if next_lesson.grammar_id %}Grammar, vocabulary ({{ next_lesson.vocab_title }}), listening, speaking{% if next_lesson.reading_id %}, reading{% endif %} and writing, then a short quiz.{% else %}Vocabulary ({{ next_lesson.vocab_title }}), listening and speaking, then a short quiz.{% endif %}</p>
-        <div class="row"><a class="btn primary" href="{{ url_for('pages.lesson', lesson_id=next_lesson.id) }}">Open lesson</a>
-        <a class="btn ghost" href="{{ url_for('pages.vocab_review') }}">Review words first ({{ vocab.due }} due)</a></div>
+  {# ------------------------------------------------------------ stat cards #}
+  <div class="dash-row row-stats">
+    <a class="card stat-card level" href="{{ url_for('pages.curriculum') }}" style="color:inherit;text-decoration:none">
+      <span class="t">Current Level</span>
+      <span class="big">{{ lvl.code }}</span>
+      <span class="s">{{ lvl.name }}</span>
+      <span class="s" style="font-size:12px">{{ 'Certified: ' ~ lvl.certified if lvl.certified else 'Not certified yet' }}</span>
+      <span class="corner">{{ level_bars(lvl.index) }}</span>
+    </a>
+    <div class="card stat-card streak">
+      <span class="t"><span style="color:var(--orange)">{{ icon('flame') }}</span>Learning Streak</span>
+      <span class="big"><span data-count="{{ d.streak }}">{{ d.streak }}</span><small>day{{ '' if d.streak == 1 else 's' }}</small></span>
+      {% if d.streak and d.today_xp %}<span class="s good">Keep going!</span>
+      {% elif d.streak %}<span class="s">Practise today to keep it</span>
+      {% else %}<span class="s">Do any activity today to start one</span>{% endif %}
+    </div>
+    <a class="card stat-card vocab" href="{{ url_for('pages.vocabulary') }}" style="color:inherit;text-decoration:none">
+      <span class="t"><span style="color:var(--teal)">{{ icon('vocab') }}</span>Vocabulary Learned</span>
+      <span class="big"><span data-count="{{ d.vocab.learned }}">{{ d.vocab.learned }}</span>
+        {% if d.vocab.new_this_week %}<span class="trend" title="New words reviewed this week">{{ icon('trending') }}+{{ d.vocab.new_this_week }}</span>{% endif %}</span>
+      <span class="s">words, {{ d.vocab.mastered }} mastered</span>
+    </a>
+    <a class="card stat-card grammar" href="{{ url_for('pages.grammar') }}" style="color:inherit;text-decoration:none">
+      <span class="t"><span style="color:#B79BFF">{{ icon('grammar') }}</span>Grammar Mastery</span>
+      {% if d.grammar.avg is not none %}
+        <span class="big"><span data-count="{{ d.grammar.avg }}" data-suffix="%">{{ d.grammar.avg }}%</span></span>
+        <span class="s">{{ d.grammar.topics }} of {{ d.grammar.total_topics }} topics practised</span>
+        <div class="meter"><span class="fill-purple" data-fill="{{ d.grammar.avg }}"></span></div>
       {% else %}
-        <span class="muted small">Level {{ current_user.working_level }} complete</span>
-        <h3>Ready for the {{ current_user.working_level }} exam?</h3>
-        <p class="muted">To pass: 70% overall and at least 60% in grammar, vocabulary, reading, listening, writing and speaking.</p>
-        <a class="btn primary" href="{{ url_for('pages.assessments') }}">See the exam</a>
+        <span class="big">&ndash;</span><span class="s">Do a grammar exercise to measure it</span>
+      {% endif %}
+    </a>
+    <a class="card stat-card speak" href="{{ url_for('pages.speaking') }}" style="color:inherit;text-decoration:none">
+      <span class="t"><span style="color:var(--cyan)">{{ icon('mic') }}</span>Speaking Score</span>
+      {% if d.speaking.score is not none %}
+        <span class="big"><span data-count="{{ d.speaking.score }}" data-suffix="%">{{ d.speaking.score }}%</span></span>
+        <span class="s">From your recorded answers</span>
+        <div class="meter"><span class="fill-blue" data-fill="{{ d.speaking.score }}"></span></div>
+      {% else %}
+        <span class="big">&ndash;</span><span class="s">Record an answer to measure it</span>
+      {% endif %}
+    </a>
+  </div>
+
+  {# ------------------------------------------------------------ weekly · path · weaknesses #}
+  <div class="dash-row row-main">
+    <section class="card" aria-labelledby="week-title">
+      <div class="card-head">
+        <span class="ico blue">{{ icon('calendar') }}</span><h2 id="week-title">Weekly Progress</h2>
+        <select class="week-select right" id="week-select" aria-label="Choose the week">
+          <option value="this">This Week</option><option value="last">Last Week</option>
+        </select>
+      </div>
+      <div class="week-chart" id="week-chart" role="img" aria-label="Average score per day"></div>
+      <div class="week-summary" id="week-summary"></div>
+      <p class="card-note">Each bar is your average score in the exercises you did that day.</p>
+    </section>
+
+    <section class="card" aria-labelledby="path-title">
+      <div class="card-head"><span class="ico gold">{{ icon('lessons') }}</span><h2 id="path-title">Your Learning Path</h2>
+        <a class="link-more right" href="{{ url_for('pages.curriculum') }}">All lessons {{ icon('chevron-right') }}</a></div>
+      {% if d.path %}
+      <ol class="path">
+        {% for item in d.path %}{% set l = item.lesson %}
+        <li class="{{ item.status }}">
+          <span class="node">{% if item.status == 'completed' or item.status == 'done' %}{{ icon('check') }}{% elif item.status == 'locked' %}{{ icon('lock') }}{% elif item.status == 'current' %}{{ icon('lessons') }}{% else %}{{ loop.index }}{% endif %}</span>
+          <span class="info"><strong>{{ l.level }} Lesson {{ l.order }}</strong><span>{{ l.title }}{% if item.reason %}. {{ item.reason }}{% endif %}</span></span>
+          {% if item.status in ('completed', 'done') %}<span class="status ok">{{ icon('check') }}Completed</span>
+          {% elif item.status == 'current' %}<a class="btn primary sm" href="{{ url_for('pages.lesson', lesson_id=l.id) }}">Continue</a>
+          {% elif item.status == 'locked' %}<span class="status muted">{{ icon('lock') }}</span>
+          {% else %}<a class="status muted" href="{{ url_for('pages.lesson', lesson_id=l.id) }}">Up next</a>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+        <div class="empty-mini">You completed every {{ lvl.code }} lesson. Pass the {{ lvl.code }} exam to open the next level.
+          <a class="btn primary sm" href="{{ url_for('pages.assessments') }}">Go to the exam</a></div>
       {% endif %}
     </section>
 
-    <section class="panel">
-      <div class="panel-head"><h3>Skills</h3><span class="small muted">The thin line marks 60%, the minimum per skill in level exams.</span></div>
-      <div class="skills">
-        {% for key in ['grammar','vocabulary','reading','writing','listening','speaking','pronunciation','fluency'] %}
-          {% set s = scores[key] %}
-          <div class="skill-row">
-            <span>{{ labels[key] }}</span>
-            <div class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ s|round|int if s is not none else 0 }}" aria-label="{{ labels[key] }}">
-              <span class="{{ 'low' if s is not none and s < 60 else 'mid' if s is not none and s < 75 else 'high' }}" style="width:{{ s if s is not none else 0 }}%"></span><i></i>
-            </div>
-            <span class="num {{ 'na' if s is none }}">{{ s|round|int ~ '%' if s is not none else 'n/a' }}</span>
-          </div>
+    <section class="card" aria-labelledby="weak-title">
+      <div class="card-head"><span class="ico red">{{ icon('target') }}</span><h2 id="weak-title">Your Weaknesses</h2>
+        <a class="link-more right" href="{{ url_for('pages.progress') }}">View details {{ icon('chevron-right') }}</a></div>
+      {% if d.weaknesses %}
+      <div class="weak-list">
+        {% for w in d.weaknesses %}
+        <div class="weak-row"><a href="{{ w.url }}">
+          <div class="top"><span>{{ w.label }}</span><em>{{ w.value }}%</em></div>
+          <div class="meter"><span class="{{ 'fill-red' if w.value < 50 else 'fill-orange' if w.value < 65 else 'fill-blue' }}" data-fill="{{ w.value }}"></span><i title="Goal 75%"></i></div>
+        </a></div>
         {% endfor %}
       </div>
-      <p class="small faint" style="margin:12px 0 0">Grammar mastery across topics: {{ grammar_avg|round|int ~ '%' if grammar_avg is not none else 'not measured yet' }}. Pronunciation (recent attempts): {{ pron_avg ~ '%' if pron_avg is not none else 'not measured yet' }}.</p>
+      <p class="card-note">Lowest scores from your quizzes and exercises. The marker shows the 75% goal. Tap a row to practise it.</p>
+      {% elif d.any_scores %}
+        <div class="empty-mini">Every measured skill is at 75% or more. Keep your daily routine.</div>
+      {% else %}
+        <div class="empty-mini">No results yet. Take a short quiz so the platform can find your weak points.
+          <form method="post" action="{{ url_for('pages.quiz_start') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="daily"><button class="btn sm">Take the daily quiz</button></form></div>
+      {% endif %}
     </section>
   </div>
 
-  <div class="stack">
-    <section class="panel">
-      <div class="goal-ring">
-        <svg id="ring" role="img" aria-label="Daily goal {{ today_xp }} of {{ current_user.daily_goal_xp }} XP"></svg>
-        <div><h3 style="margin:0">Daily goal</h3><p class="muted small" style="margin:4px 0 0">{{ today_xp }} of {{ current_user.daily_goal_xp }} XP today. Lessons give 30 XP, reviews 2 XP per card, conversations 3 XP per message.</p></div>
+  {# ------------------------------------------------------------ next lesson · B2 · quick actions #}
+  <div class="dash-row row-bottom">
+    <section class="card" aria-labelledby="next-title">
+      <div class="card-head"><span class="ico purple">{{ icon('play-circle') }}</span><h2 id="next-title">Next Lesson</h2></div>
+      {% if d.next_lesson %}{% set n = d.next_lesson %}
+      <div class="next">
+        <div class="thumb">{{ skyline('thumb', True) }}<span class="lvl-tag">{{ n.level }}</span></div>
+        <div>
+          <h3>{{ n.title }}</h3>
+          <p>{% if n.grammar_id %}Grammar, words about {{ n.vocab_title|lower }}, listening and speaking.{% else %}Words about {{ n.vocab_title|lower }}, listening and speaking.{% endif %} About 25 minutes.</p>
+          <a class="btn primary" href="{{ url_for('pages.lesson', lesson_id=n.id) }}">Start Lesson</a>
+        </div>
       </div>
-      <hr>
-      <h4>This week</h4>
-      <div class="chart" id="week"></div>
+      {% else %}
+        <div class="empty-mini">No lesson left at {{ lvl.code }}. The end-of-level exam is your next step.
+          <a class="btn primary sm" href="{{ url_for('pages.assessments') }}">Open exams</a></div>
+      {% endif %}
     </section>
 
-    <section class="panel">
-      <div class="panel-head"><h3>Needs attention</h3><a class="small" href="{{ url_for('pages.progress') }}">Full report</a></div>
-      {% if weaknesses %}
-      <ul class="list-plain">
-        {% for w in weaknesses %}
-          <li class="weak-item"><strong>{{ w.title }}</strong><span>{{ w.detail }}</span></li>
-        {% endfor %}
-      </ul>
-      {% else %}
-        <p class="muted small">Nothing urgent. Keep your daily routine.</p>
-      {% endif %}
+    <section class="card" aria-labelledby="b2-title">
+      <div class="card-head"><span class="ico gold">{{ icon('trophy') }}</span><h2 id="b2-title">Estimated Progress to B2</h2></div>
+      <div class="b2">
+        <div>
+          {% if d.pace.weeks %}
+            <div class="num"><span data-count="{{ d.pace.weeks }}">{{ d.pace.weeks }}</span><small>weeks</small></div>
+            <p class="note">At your pace ({{ d.pace.per_week }} lessons a week) for the {{ d.pace.remaining }} lessons left. The exams still decide.</p>
+          {% else %}
+            <div class="num"><span data-count="{{ d.b2 }}" data-suffix="%">{{ d.b2 }}%</span></div>
+            <p class="note">{{ d.pace.remaining }} lessons left up to B2. Complete lessons this month to see a time estimate.</p>
+          {% endif %}
+        </div>
+        <div class="mountain">{{ mountain(d.b2) }}</div>
+        <div class="bar"><span data-fill="{{ d.b2 }}"></span></div>
+        <div class="scale"><span>A0</span><span>A1</span><span>A2</span><span>B1</span><b>B2</b></div>
+      </div>
+    </section>
+
+    <section class="card" id="quick-actions" aria-labelledby="qa-title">
+      <div class="card-head"><span class="ico gold">{{ icon('zap') }}</span><h2 id="qa-title">Quick Actions</h2></div>
+      <div class="qa-grid">
+        <form method="post" action="{{ url_for('pages.quiz_start') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="daily">
+          <button class="qa purple"><span class="qi">{{ icon('quiz') }}</span>Take a Quiz</button>
+        </form>
+        <a class="qa green" href="{{ url_for('pages.speaking') }}"><span class="qi">{{ icon('mic') }}</span>Practice Speaking</a>
+        <a class="qa orange" href="{{ url_for('pages.vocab_review') }}"><span class="qi">{{ icon('vocab') }}</span>Review Vocabulary{% if d.vocab.due %}<span class="badge-n">{{ d.vocab.due }}</span>{% endif %}</a>
+        <a class="qa blue" href="{{ url_for('pages.tutor', mode='grammar') }}"><span class="qi">{{ icon('grammar') }}</span>Grammar Practice</a>
+      </div>
+      <p class="qa-help">Quiz: 8 questions on your due words and weakest grammar, about 5 minutes.</p>
     </section>
   </div>
 </div>
+<script type="application/json" id="dash-data">{{ {'this': d.weeks.this, 'last': d.weeks.last, 'trend': d.trend}|tojson }}</script>
 {% endblock %}
-{% block scripts %}
-<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
-<script>
-  Charts.dimLine(document.getElementById("dim"), {percent: {{ b2 }}, certified: {{ current_user.certified_levels|tojson }}, working: "{{ current_user.working_level }}"});
-  Charts.ring(document.getElementById("ring"), {{ today_xp }} / {{ current_user.daily_goal_xp }});
-  Charts.barChart(document.getElementById("week"), {{ week|tojson }}.map(d => ({label: d.label, value: d.xp})), {goal: {{ current_user.daily_goal_xp }}, height: 150, label: "XP per day this week"});
-</script>
-{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

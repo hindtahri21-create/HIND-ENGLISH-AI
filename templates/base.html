@@ -1,15 +1,17 @@
-{% from "partials/icons.html" import icon, brandmark %}<!doctype html>
+{% from "partials/icons.html" import icon, brandmark, level_bars %}<!doctype html>
 <html lang="en" data-theme="{{ current_user.theme if current_user.is_authenticated else 'dark' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#060A1C">
   <title>{% block title %}HIND ENGLISH AI{% endblock %} | HIND ENGLISH AI</title>
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/shell.css') }}">
   <script>
     (function(){ try { var t = localStorage.getItem("he-theme"); if (t) document.documentElement.dataset.theme = t; } catch(e) {} })();
   </script>
@@ -21,37 +23,79 @@
 <template id="i-mic">{{ icon('mic') }}</template>
 {% if current_user.is_authenticated and not bare %}
 {% set ep = request.endpoint or '' %}
+{% set nav = [
+  ('home', 'Dashboard', url_for('pages.dashboard'), ep == 'pages.dashboard'),
+  ('lessons', 'My Lessons', url_for('pages.curriculum'), ep in ('pages.curriculum', 'pages.lesson')),
+  ('tutor', 'AI Tutor', url_for('pages.tutor'), ep == 'pages.tutor'),
+  ('vocab', 'Vocabulary', url_for('pages.vocabulary'), ep.startswith('pages.vocab')),
+  ('grammar', 'Grammar', url_for('pages.grammar'), ep.startswith('pages.grammar')),
+  ('speaking', 'Speaking', url_for('pages.speaking'), ep in ('pages.speaking', 'pages.conversation', 'pages.conversation_room', 'pages.pronunciation', 'pages.pronunciation_set')),
+  ('listening', 'Listening', url_for('pages.listening'), ep == 'pages.listening'),
+  ('exam', 'Tests & Exams', url_for('pages.assessments'), ep in ('pages.assessments', 'pages.quiz', 'pages.result', 'pages.placement')),
+  ('progress', 'Progress', url_for('pages.progress'), ep == 'pages.progress'),
+  ('settings', 'Settings', url_for('pages.settings'), ep == 'pages.settings'),
+] %}
 <div class="shell">
-  <aside class="sidebar" aria-label="Main navigation">
-    <a class="brand" href="{{ url_for('pages.dashboard') }}">{{ brandmark() }}<span>HIND ENGLISH AI<small>Personal English teacher</small></span></a>
-    <nav class="nav">
-      <a href="{{ url_for('pages.dashboard') }}" class="{{ 'active' if ep == 'pages.dashboard' }}">{{ icon('home') }}Dashboard</a>
-      <a href="{{ url_for('pages.curriculum') }}" class="{{ 'active' if ep in ('pages.curriculum','pages.lesson') }}">{{ icon('path') }}Learning path</a>
-      <div class="nav-group">Practise</div>
-      <a href="{{ url_for('pages.tutor') }}" class="{{ 'active' if ep == 'pages.tutor' }}">{{ icon('teacher') }}AI teacher</a>
-      <a href="{{ url_for('pages.conversation') }}" class="{{ 'active' if ep in ('pages.conversation','pages.conversation_room') }}">{{ icon('conversation') }}Real-life speaking</a>
-      <a href="{{ url_for('pages.vocabulary') }}" class="{{ 'active' if ep.startswith('pages.vocab') }}">{{ icon('vocab') }}Vocabulary</a>
-      <a href="{{ url_for('pages.grammar') }}" class="{{ 'active' if ep.startswith('pages.grammar') }}">{{ icon('grammar') }}Grammar center</a>
-      <a href="{{ url_for('pages.pronunciation') }}" class="{{ 'active' if ep.startswith('pages.pronunciation') }}">{{ icon('pron') }}Pronunciation</a>
-      <div class="nav-group">Measure</div>
-      <a href="{{ url_for('pages.assessments') }}" class="{{ 'active' if ep in ('pages.assessments','pages.quiz','pages.result','pages.placement') }}">{{ icon('exam') }}Tests and exams</a>
-      <a href="{{ url_for('pages.progress') }}" class="{{ 'active' if ep == 'pages.progress' }}">{{ icon('progress') }}Progress</a>
-      <a href="{{ url_for('pages.settings') }}" class="{{ 'active' if ep == 'pages.settings' }}">{{ icon('settings') }}Settings</a>
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="logo" href="{{ url_for('pages.dashboard') }}" aria-label="HIND ENGLISH AI home">
+      {{ brandmark() }}
+      <span class="name">HIND<br>ENGLISH AI</span>
+      <span class="tag">Learn · Practice · Speak</span>
+    </a>
+    <nav class="side-nav">
+      {% for ic, label, url, active in nav %}
+        <a href="{{ url }}" class="{{ 'active' if active }}" {% if active %}aria-current="page"{% endif %} title="{{ label }}">{{ icon(ic) }}<span>{{ label }}</span></a>
+      {% endfor %}
     </nav>
-    <div class="sidebar-foot">
-      <div class="level-chip"><span class="muted">Studying</span><strong>{{ current_user.working_level }}</strong></div>
-      <div class="level-chip"><span class="muted">Certified</span><strong>{{ current_user.certified_level or '—' }}</strong></div>
+    {% set lvl_index = LEVELS.index(current_user.working_level) %}
+    <div class="side-level">
+      <span class="k">Your current level</span>
+      <span class="v">{{ current_user.working_level }}</span>
+      {{ level_bars(lvl_index) }}
+      <span class="n">{{ LEVEL_INFO[current_user.working_level].name }}</span>
+      <small>{{ 'Certified: ' ~ current_user.certified_level if current_user.certified_level else 'Studying level, not yet certified' }}</small>
     </div>
+    <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn side-logout" title="Log out">{{ icon('logout') }}<span>Logout</span></button></form>
   </aside>
+  <div class="scrim" data-drawer-close></div>
+
   <div class="main">
     <header class="topbar">
-      <div class="crumbs">{% block crumbs %}{% endblock %}</div>
-      <div class="actions">
-        {% if ai_online %}<span class="badge accent" title="An online AI provider is configured">Online AI on</span>{% else %}<span class="badge" title="The free offline teacher is active">Offline teacher</span>{% endif %}
-        <button class="btn icon ghost" type="button" data-theme-toggle aria-label="Switch light or dark theme">{{ icon('theme') }}</button>
-        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn icon ghost" aria-label="Sign out" title="Sign out">{{ icon('logout') }}</button></form>
+      <button class="round-btn menu-btn" type="button" data-drawer-open aria-label="Open menu" aria-controls="sidebar">{{ icon('menu') }}</button>
+      <form class="search" action="{{ url_for('pages.search') }}" role="search">
+        {{ icon('search') }}
+        <input type="search" name="q" value="{{ request.args.get('q', '') if ep == 'pages.search' else '' }}" placeholder="Search lessons, words, grammar…" aria-label="Search lessons, words and grammar" autocomplete="off">
+      </form>
+      <div class="top-actions">
+        <button class="round-btn search-toggle" type="button" data-search-toggle aria-label="Search">{{ icon('search') }}</button>
+        <span class="ai-pill {{ 'on' if ai_online }}" title="{{ 'An online AI provider is configured' if ai_online else 'The free offline teacher is active' }}">{{ 'Online AI' if ai_online else 'Offline teacher' }}</span>
+        <button class="round-btn" type="button" data-theme-toggle aria-label="Switch light or dark theme">{{ icon('moon') }}</button>
+        <div class="dropdown" data-dropdown>
+          <button class="round-btn" type="button" data-dropdown-toggle aria-label="Notifications ({{ notifications|length }})" aria-haspopup="true" aria-expanded="false">
+            {{ icon('bell') }}{% if notifications %}<span class="dot">{{ notifications|length }}</span>{% endif %}
+          </button>
+          <div class="dropdown-menu" role="menu">
+            <h4>Reminders</h4>
+            {% for n in notifications %}<a href="{{ n.url }}" role="menuitem">{{ n.title }}<small>{{ n.detail }}</small></a>
+            {% else %}<p class="empty-note">Nothing pending. You are up to date.</p>{% endfor %}
+          </div>
+        </div>
+        <div class="dropdown" data-dropdown>
+          <button class="user-btn" type="button" data-dropdown-toggle aria-haspopup="true" aria-expanded="false">
+            <span class="avatar" aria-hidden="true">{{ current_user.name[:1]|upper }}</span>
+            <span class="who"><strong>{{ current_user.name }}</strong><span>{{ current_user.working_level }} learner</span></span>
+            {{ icon('chevron-down') }}
+          </button>
+          <div class="dropdown-menu" role="menu" style="min-width:220px">
+            <a href="{{ url_for('pages.progress') }}" role="menuitem">My progress</a>
+            <a href="{{ url_for('pages.settings') }}" role="menuitem">Settings</a>
+            <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="item" role="menuitem">Log out</button></form>
+          </div>
+        </div>
       </div>
     </header>
+    <div class="crumbs">{% block crumbs %}{% endblock %}</div>
     <main class="content {% block content_class %}{% endblock %}" id="main">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}<div class="flashes">{% for cat, m in messages %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}
@@ -62,16 +106,17 @@
 </div>
 <nav class="mobile-bar" aria-label="Mobile navigation">
   <a href="{{ url_for('pages.dashboard') }}" class="{{ 'active' if ep == 'pages.dashboard' }}">{{ icon('home') }}Home</a>
-  <a href="{{ url_for('pages.curriculum') }}" class="{{ 'active' if ep in ('pages.curriculum','pages.lesson') }}">{{ icon('path') }}Path</a>
-  <a href="{{ url_for('pages.tutor') }}" class="{{ 'active' if ep in ('pages.tutor','pages.conversation','pages.conversation_room') }}">{{ icon('teacher') }}Teacher</a>
+  <a href="{{ url_for('pages.curriculum') }}" class="{{ 'active' if ep in ('pages.curriculum','pages.lesson') }}">{{ icon('lessons') }}Lessons</a>
+  <a href="{{ url_for('pages.tutor') }}" class="{{ 'active' if ep == 'pages.tutor' }}">{{ icon('tutor') }}Tutor</a>
+  <a href="{{ url_for('pages.speaking') }}" class="{{ 'active' if ep in ('pages.speaking','pages.conversation','pages.conversation_room','pages.pronunciation','pages.pronunciation_set') }}">{{ icon('speaking') }}Speak</a>
   <a href="{{ url_for('pages.vocabulary') }}" class="{{ 'active' if ep.startswith('pages.vocab') }}">{{ icon('vocab') }}Words</a>
-  <a href="{{ url_for('pages.progress') }}" class="{{ 'active' if ep in ('pages.progress','pages.assessments','pages.settings') }}">{{ icon('progress') }}Progress</a>
 </nav>
 {% else %}
   {% block bare %}{% endblock %}
 {% endif %}
 <script src="{{ url_for('static', filename='js/speech.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

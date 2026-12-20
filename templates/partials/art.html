@@ -1,0 +1,86 @@
+{# Original vector illustrations used on the dashboard (no stock photos). #}
+
+{% macro skyline(id='sk', compact=False) -%}
+<svg viewBox="0 0 640 240" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Illustration of the London skyline at dusk">
+  <defs>
+    <linearGradient id="{{ id }}-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3D7BFF"/><stop offset=".55" stop-color="#1E4FD8"/><stop offset="1" stop-color="#0E2675"/>
+    </linearGradient>
+    <radialGradient id="{{ id }}-glow" cx=".72" cy=".38" r=".5">
+      <stop offset="0" stop-color="#9CC4FF" stop-opacity=".75"/><stop offset="1" stop-color="#9CC4FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="{{ id }}-stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6E8FE8"/><stop offset="1" stop-color="#1B347F"/>
+    </linearGradient>
+    <linearGradient id="{{ id }}-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2D57C9"/><stop offset="1" stop-color="#16307D"/>
+    </linearGradient>
+    <linearGradient id="{{ id }}-river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#132E86"/><stop offset="1" stop-color="#0A1A52"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#{{ id }}-sky)"/>
+  <rect width="640" height="240" fill="url(#{{ id }}-glow)"/>
+  <g stroke="#C9DCFF" stroke-opacity=".22" stroke-width="1.2">
+    <path d="M250 0 640 150"/><path d="M330 0 640 110"/><path d="M420 0 640 70"/>
+  </g>
+  {% if not compact %}
+  <!-- London Eye -->
+  <g transform="translate(565 150)" stroke="#BFD3FF" stroke-opacity=".55" fill="none">
+    <circle r="64" stroke-width="2.5"/><circle r="6" fill="#BFD3FF" fill-opacity=".6"/>
+    {% for a in range(0, 180, 20) %}<line x1="-64" y1="0" x2="64" y2="0" transform="rotate({{ a }})" stroke-width=".8"/>{% endfor %}
+    <path d="M-20 64 0 0 20 64" stroke-width="2"/>
+  </g>
+  {% endif %}
+  <!-- far city -->
+  <path d="M180 200V160h18v-14h14v24h22v-30h16v40h20v-22h26v32h30v-48h12v48h40v-26h24v26h220v40H180z" fill="url(#{{ id }}-far)" opacity=".75"/>
+  <!-- Palace of Westminster -->
+  <g fill="url(#{{ id }}-stone)">
+    <path d="M200 200v-46h170v46z"/>
+    {% for x in range(206, 368, 14) %}<path d="M{{ x }} 154v-12l4-8 4 8v12z"/>{% endfor %}
+    <path d="M232 154v-40h22v40z"/><path d="M232 114l11-18 11 18z"/>
+    <path d="M300 154v-28h16v28z"/><path d="M300 126l8-14 8 14z"/>
+  </g>
+  <g fill="#FFD98A" opacity=".85">
+    {% for x in range(208, 366, 10) %}{% for y in (164, 178) %}<rect x="{{ x }}" y="{{ y }}" width="3" height="6" rx="1"/>{% endfor %}{% endfor %}
+  </g>
+  <!-- Victoria-style tower (left) -->
+  <g fill="url(#{{ id }}-stone)"><path d="M188 200v-82h26v82z"/><path d="M186 118h30l-3-8h-24z"/>{% for x in (188, 196, 204, 212) %}<path d="M{{ x }} 110v-6h3v6z"/>{% endfor %}</g>
+  <!-- Clock tower -->
+  <g>
+    <path d="M410 214V86h36v128z" fill="url(#{{ id }}-stone)"/>
+    <path d="M406 86h44v-10h-44z" fill="#7C9BEB"/>
+    <path d="M410 76V58h36v18z" fill="url(#{{ id }}-stone)"/>
+    <path d="M410 58l18-36 18 36z" fill="#5C7EDB"/>
+    <path d="M427 22h2v-10h-2z" fill="#AFC6FF"/>
+    <circle cx="428" cy="104" r="12" fill="#FFE7A8"/><circle cx="428" cy="104" r="12" fill="none" stroke="#2A4AA8" stroke-width="2"/>
+    <path d="M428 104v-7M428 104l5 3" stroke="#2A4AA8" stroke-width="1.6" stroke-linecap="round"/>
+    {% for y in range(126, 206, 12) %}<rect x="416" y="{{ y }}" width="4" height="7" rx="1" fill="#FFD98A" opacity=".7"/><rect x="436" y="{{ y }}" width="4" height="7" rx="1" fill="#FFD98A" opacity=".7"/>{% endfor %}
+  </g>
+  <!-- river -->
+  <rect y="210" width="640" height="30" fill="url(#{{ id }}-river)"/>
+  <g stroke="#9CC4FF" stroke-opacity=".35" stroke-width="2" stroke-linecap="round">
+    <path d="M420 220h18M412 228h30M424 235h10"/><path d="M230 222h40M260 230h28M300 224h36"/><path d="M500 226h40M540 232h30"/>
+  </g>
+</svg>
+{%- endmacro %}
+
+{% macro mountain(percent) -%}
+<svg viewBox="0 0 160 120" role="img" aria-label="Mountain with a flag at the summit: B2">
+  <defs>
+    <linearGradient id="mt-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA8FF"/><stop offset="1" stop-color="#1D3E9E"/></linearGradient>
+    <linearGradient id="mt-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C6FD8"/><stop offset="1" stop-color="#14286A"/></linearGradient>
+  </defs>
+  <path d="M0 118 46 58l22 24 32-56 60 92z" fill="url(#mt-b)"/>
+  <path d="M40 118 100 26l60 92z" fill="url(#mt-a)"/>
+  <path d="M100 26 88 44l7-2 5 8 6-9 6 4z" fill="#EAF1FF"/>
+  <path d="M100 26V4" stroke="#EAF1FF" stroke-width="2"/>
+  <path d="M100 4h18l-5 6 5 6h-18z" fill="#FB5A73"/>
+  {# dotted path from the base to the summit, with the learner marker at the estimated position #}
+  <path id="mt-path" d="M52 116 C70 100 66 88 82 76 S94 52 99 30" fill="none" stroke="#FFE08A" stroke-width="2" stroke-dasharray="3 4" opacity=".9"/>
+  {% set p = [[percent, 0]|max, 100]|min / 100 %}
+  <circle r="5" fill="#22D3EE" stroke="#fff" stroke-width="1.5">
+    <animateMotion dur="1.4s" fill="freeze" keyPoints="0;{{ '%.2f'|format(p) }}" keyTimes="0;1" calcMode="spline" keySplines=".2 .7 .2 1"><mpath href="#mt-path"/></animateMotion>
+  </circle>
+</svg>
+{%- endmacro %}
