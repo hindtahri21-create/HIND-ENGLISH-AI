@@ -8,7 +8,7 @@ from learning.content.skills import LISTENING, LISTENING_BY_ID, READINGS, SPEAKI
 from learning.content.vocabulary import VOCABULARY, VOCAB_BY_KEY, words_for_level
 
 LEVEL_ORDER = ["A0", "A1", "A2", "B1", "B2"]
-PUBLIC_FIELDS = {"id", "type", "skill", "prompt", "options", "text", "passage_id", "passage_title",
+PUBLIC_FIELDS = {"n", "id", "type", "skill", "prompt", "options", "text", "passage_id", "passage_title",
                  "passage", "level", "topic", "hint", "min_words", "audio_only", "target"}
 
 

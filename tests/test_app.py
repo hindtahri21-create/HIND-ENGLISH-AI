@@ -345,3 +345,14 @@ def test_streak(user, app):
             db.session.add(Activity(user_id=u.id, day=date.today() - timedelta(days=i), xp=10))
         db.session.commit()
         assert streak(u) == 3
+
+
+def test_quiz_page_keeps_question_numbers(user):
+    """Regression: the browser needs each question's number to send answers back (0% bug)."""
+    import json as _json
+    import re as _re
+    sid = _start(user, "level")
+    html = user.get(f"/quiz/{sid}").get_data(as_text=True)
+    data = _json.loads(_re.search(r'<script type="application/json" id="quiz-data">(.*?)</script>', html, _re.S).group(1))
+    assert [q["n"] for q in data] == list(range(len(data)))
+    assert all("answer" not in q and "accepted" not in q for q in data)  # answers stay secret
