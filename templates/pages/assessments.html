@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Tests and exams{% endblock %}
+{% block crumbs %}Tests and exams{% endblock %}
+{% macro start(kind, label, primary=False, level=None) -%}
+<form method="post" action="{{ url_for('pages.quiz_start') }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="{{ kind }}">
+  {% if level %}<input type="hidden" name="level" value="{{ level }}">{% endif %}
+  <button class="btn {{ 'primary' if primary }}">{{ label }}</button>
+</form>
+{%- endmacro %}
+{% block content %}
+<div class="page-head">
+  <h1>Tests and exams</h1>
+  <p>Short quizzes keep your skills measured. A level is certified only by its end-of-level exam, never by finishing lessons.</p>
+</div>
+
+<section class="panel" style="margin-bottom:24px">
+  <div class="grid g-2">
+    <div>
+      <span class="lvl">{{ current_user.working_level }}</span>
+      <h2 style="margin-top:10px">End-of-level exam</h2>
+      <p class="muted">About 30 questions: grammar, vocabulary, a reading text, listening, one writing task and three speaking tasks. Pass mark: {{ config.PASS_OVERALL }}% overall and {{ config.PASS_PER_SKILL }}% in each of the six skills. Passing certifies {{ current_user.working_level }} and opens the next level.</p>
+      {{ start('level', 'Start the ' ~ current_user.working_level ~ ' exam', True) }}
+    </div>
+    <div class="sub">
+      <h4>Are you ready?</h4>
+      <ul class="list-plain small">
+        <li>Lessons completed: <strong>{{ readiness.done }} / {{ readiness.total }}</strong> {% if readiness.ratio < 0.8 %}<span class="badge saffron">80% recommended</span>{% else %}<span class="badge sage">ready</span>{% endif %}</li>
+        <li>Skills below 60%: {% if readiness.weak %}<strong>{{ readiness.weak|join(', ') }}</strong>{% else %}none{% endif %}</li>
+        <li>Skills not measured yet: {% if readiness.missing %}{{ readiness.missing|join(', ') }}{% else %}none{% endif %}</li>
+      </ul>
+      <p class="small muted" style="margin:8px 0 0">You can take the exam anytime. If you do not pass, the result tells you exactly which skills to work on.</p>
+    </div>
+  </div>
+</section>
+
+<div class="grid g-3">
+  <section class="panel"><h3>Daily quiz</h3><p class="muted small">8 questions, about 5 minutes. Focuses on words due for review and your weakest grammar.</p>{{ start('daily', 'Start daily quiz') }}</section>
+  <section class="panel"><h3>Weekly assessment</h3><p class="muted small">About 17 questions with reading, listening and a short writing task. 20 minutes.</p>{{ start('weekly', 'Start weekly assessment') }}</section>
+  <section class="panel"><h3>Monthly assessment</h3><p class="muted small">About 25 questions, including speaking. 30 minutes.</p>{{ start('monthly', 'Start monthly assessment') }}</section>
+</div>
+
+<div class="grid g-2" style="margin-top:24px">
+  <section class="panel">
+    <h3>Mock CEFR assessment</h3>
+    <p class="muted small">The full exam format at any unlocked level, for practice only. It never certifies a level.</p>
+    <div class="row">
+      {% for lvl in LEVELS if LEVELS.index(lvl) <= LEVELS.index(current_user.working_level) %}{{ start('mock', 'Mock ' ~ lvl, False, lvl) }}{% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <h3>Placement test</h3>
+    <p class="muted small">Retake it to reset your study level. It does not certify any level.</p>
+    <a class="btn" href="{{ url_for('pages.placement') }}">Open the placement test</a>
+  </section>
+</div>
+
+<section class="panel" style="margin-top:24px">
+  <h3>History</h3>
+  {% if results %}
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Date</th><th>Test</th><th>Level</th><th>Score</th><th>Result</th><th></th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td>{{ r.created_at.strftime('%d %b %Y') }}</td><td>{{ labels.get(r.kind, r.kind) }}</td><td>{{ r.level or '' }}</td>
+        <td><strong>{{ r.score|round|int }}%</strong></td>
+        <td>{% if r.kind == 'level' %}{% if r.passed %}<span class="badge sage">Certified</span>{% else %}<span class="badge danger">Not passed</span>{% endif %}{% elif r.kind == 'placement' %}<span class="badge accent">Placement</span>{% endif %}</td>
+        <td><a href="{{ url_for('pages.result', result_id=r.id) }}">Details</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="muted small">No tests taken yet.</p>{% endif %}
+</section>
+{% endblock %}

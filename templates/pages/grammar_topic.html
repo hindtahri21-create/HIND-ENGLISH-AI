@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "partials/widgets.html" import exercise, grammar_body, examples_block %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('pages.grammar') }}">Grammar center</a> / {{ t.title }}{% endblock %}
+{% block content_class %}narrow{% endblock %}
+{% block content %}
+<div class="page-head">
+  <span class="lvl">{{ t.level }}</span>
+  <h1 style="margin-top:10px">{{ t.title }}</h1>
+  <p>{% if mastery %}Mastery {{ mastery.mastery|round|int }}% after {{ mastery.attempts }} answers.{% else %}Not practised yet.{% endif %}
+  {% if related %}Taught in: {% for l in related %}<a href="{{ url_for('pages.lesson', lesson_id=l.id) }}">{{ l.title }}</a>{{ ', ' if not loop.last }}{% endfor %}.{% endif %}</p>
+</div>
+
+<section class="section">
+  <h2>1. The rule</h2>
+  {{ grammar_body(t, show_darija) }}
+</section>
+<section class="section">
+  <h2>2. Examples and common mistakes</h2>
+  {{ examples_block(t, show_darija) }}
+</section>
+<section class="section">
+  <h2>3. Try it</h2>
+  <div class="stack">{% for ex in t.exercises %}{{ exercise(ex, loop.index0) }}{% endfor %}</div>
+</section>
+<section class="section">
+  <h2>4. Graded practice</h2>
+  <p class="muted">Answer all exercises in a scored session. Your mastery for this topic is updated, and wrong answers go to your revision list.</p>
+  <div class="row">
+    <form method="post" action="{{ url_for('pages.quiz_start') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="grammar"><input type="hidden" name="ref" value="{{ t.id }}">
+      <button class="btn primary">Start graded practice</button>
+    </form>
+    <a class="btn" href="{{ url_for('pages.tutor', mode='grammar') }}">Drill with the teacher</a>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/practice.js') }}"></script>{% endblock %}

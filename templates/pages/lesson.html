@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% from "partials/widgets.html" import say, speak_box, free_speak, exercise, grammar_body, examples_block %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('pages.curriculum', level=lesson.level) }}">Learning path / {{ lesson.level }}</a> / {{ lesson.module_title }}{% endblock %}
+{% block content %}
+{% set steps = [] %}
+<div class="page-head">
+  <span class="lvl">{{ lesson.level }}</span>
+  <h1 style="margin-top:10px">{{ lesson.title }}</h1>
+  <p>{% if progress and progress.status == 'completed' %}Completed, best score {{ progress.best_score }}%. Review any section or retake the quiz.{% else %}Work through each section, then take the quiz. You need 70% to complete the lesson.{% endif %}</p>
+</div>
+
+<div class="lesson-layout">
+  <nav class="toc" aria-label="Lesson sections">
+    <ol>
+      {% if grammar %}<li><a href="#learn">Explanation</a></li><li><a href="#examples">Examples</a></li>{% endif %}
+      {% if words %}<li><a href="#words">Vocabulary</a></li>{% endif %}
+      <li><a href="#listen">Listening</a></li>
+      <li><a href="#speak">Speaking</a></li>
+      {% if reading %}<li><a href="#read">Reading</a></li>{% endif %}
+      <li><a href="#write">Writing</a></li>
+      <li><a href="#quiz">Quiz</a></li>
+    </ol>
+  </nav>
+
+  <div>
+    {% if grammar %}
+    <section class="section" id="learn">
+      <h2>Explanation <span class="step">{{ grammar.title }}</span></h2>
+      {{ grammar_body(grammar, show_darija) }}
+      <p class="small muted" style="margin-top:16px">Questions about this rule? <a href="{{ url_for('pages.tutor', mode='learn') }}">Ask the teacher</a>.</p>
+    </section>
+
+    <section class="section" id="examples">
+      <h2>Examples and mistakes</h2>
+      {{ examples_block(grammar, show_darija) }}
+      <h4 style="margin-top:24px">Check yourself</h4>
+      <div class="stack">{% for ex in grammar.exercises[:2] %}{{ exercise(ex, loop.index0) }}{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    {% if words %}
+    <section class="section" id="words">
+      <h2>Vocabulary <span class="step">{{ lesson.vocab_title }}</span></h2>
+      <div class="row between" style="margin-bottom:16px">
+        <p class="muted" style="margin:0">Listen to each word, then add them to your review deck. Spaced repetition brings them back before you forget.</p>
+        {% set missing = words|rejectattr('key', 'in', owned)|map(attribute='key')|list %}
+        {% if missing %}<button class="btn" data-add-words="{{ missing|join(',') }}">Add {{ missing|length }} words to my deck</button>{% else %}<span class="badge sage">All in your deck</span>{% endif %}
+      </div>
+      <div class="words">
+        {% for w in words %}
+        <div class="word">
+          <div class="w"><span>{{ w.word }} <span class="pos">{{ w.pos }}</span></span><span class="row">{{ say(w.word) }}</span></div>
+          {% if show_darija %}<div class="darija">{{ w.darija }}</div>{% endif %}
+          <div class="def">{{ w.definition }}</div>
+          <div class="exs">{{ w.example }} {{ say(w.example, True) }}</div>
+          {% if w.synonyms %}<div class="small faint">Synonyms: {{ w.synonyms }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="section" id="listen">
+      <h2>Listening</h2>
+      {% if listening %}
+        {% if listening.dictation %}
+          <div class="dictation sub" data-text="{{ listening.text }}">
+            <p>Listen and write exactly what you hear.</p>
+            <div class="row" style="margin-bottom:12px"><button class="btn" data-say="{{ listening.text }}" type="button">Play</button><button class="btn ghost" data-say="{{ listening.text }}" data-slow="1" type="button">Play slowly</button></div>
+            <form class="row"><input type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:220px" placeholder="Type what you hear"><button class="btn primary">Check</button></form>
+            <div class="result"></div>
+          </div>
+        {% else %}
+          <div class="mc-inline sub" data-answer="{{ listening.answer }}" data-explain="Audio: “{{ listening.text }}”" data-skill="listening">
+            <div class="row" style="margin-bottom:12px"><button class="btn" data-say="{{ listening.text }}" type="button">Play</button><button class="btn ghost" data-say="{{ listening.text }}" data-slow="1" type="button">Play slowly</button></div>
+            <div style="font-weight:500">{{ listening.question }}</div>
+            <div class="mcq">{% for o in listening.options %}<button type="button" class="opt"><span class="k">{{ 'ABC'[loop.index0] }}</span><span>{{ o }}</span></button>{% endfor %}</div>
+            <div class="feedback"></div>
+          </div>
+        {% endif %}
+      {% endif %}
+      {% if lesson.repeat_sentences %}
+      <div class="dictation sub" style="margin-top:16px" data-text="{{ lesson.repeat_sentences[-1] }}">
+        <p>Dictation: write the sentence you hear.</p>
+        <div class="row" style="margin-bottom:12px"><button class="btn" data-say="{{ lesson.repeat_sentences[-1] }}" type="button">Play</button><button class="btn ghost" data-say="{{ lesson.repeat_sentences[-1] }}" data-slow="1" type="button">Play slowly</button></div>
+        <form class="row"><input type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:220px" placeholder="Type what you hear"><button class="btn primary">Check</button></form>
+        <div class="result"></div>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="section" id="speak">
+      <h2>Speaking</h2>
+      <p class="muted">Listen, then press Record and say the sentence. The score shows how many words the speech recogniser understood. It measures how clear you are, not each individual sound.</p>
+      <div class="stack">
+        {% for s in lesson.repeat_sentences %}{{ speak_box(s) }}{% endfor %}
+        <h4 style="margin-top:24px">Answer freely</h4>
+        {{ free_speak(lesson.speaking_prompt) }}
+      </div>
+      {% if scenario %}
+      <div class="callout info" style="margin-top:16px">
+        <strong>Real-life practice: {{ scenario.title }}</strong>
+        <p class="small" style="margin:4px 0 8px">{{ scenario.description }}</p>
+        <a class="btn sm" href="{{ url_for('pages.conversation_room', scenario_id=scenario.id) }}">Start the conversation</a>
+      </div>
+      {% endif %}
+    </section>
+
+    {% if reading %}
+    <section class="section" id="read">
+      <h2>Reading <span class="step">{{ reading.title }}</span></h2>
+      <div class="passage">{{ reading.text }} <span class="row" style="display:inline-flex">{{ say(reading.text) }}</span></div>
+      <div class="stack" style="margin-top:16px">
+        {% for q, opts, ans in reading.questions %}
+        <div class="mc-inline sub" data-answer="{{ ans }}" data-explain="Answer: {{ opts[ans] }}" data-skill="reading">
+          <div style="font-weight:500">{{ q }}</div>
+          <div class="mcq">{% for o in opts %}<button type="button" class="opt"><span class="k">{{ 'ABC'[loop.index0] }}</span><span>{{ o }}</span></button>{% endfor %}</div>
+          <div class="feedback"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="section" id="write">
+      <h2>Writing</h2>
+      <div class="write-box" data-level="{{ lesson.level }}" data-prompt="{{ lesson.writing_prompt }}">
+        <p><strong>{{ lesson.writing_prompt }}</strong></p>
+        <form>
+          <textarea rows="6" placeholder="Write your answer in English"></textarea>
+          <div class="row between" style="margin-top:8px"><span class="help count">0 words</span><button class="btn primary" type="submit">Check my writing</button></div>
+        </form>
+        <div class="result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <h2>Lesson quiz</h2>
+      <p class="muted">{% if grammar %}{{ grammar.exercises|length }} grammar questions, {% endif %}vocabulary, listening and dictation. You need 70% to complete the lesson.</p>
+      <form method="post" action="{{ url_for('pages.quiz_start') }}" class="row">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="lesson"><input type="hidden" name="ref" value="{{ lesson.id }}">
+        <button class="btn primary lg">{{ 'Retake the quiz' if progress and progress.status == 'completed' else 'Start the quiz' }}</button>
+      </form>
+      <div class="row between" style="margin-top:32px">
+        {% if prev %}<a class="btn ghost" href="{{ url_for('pages.lesson', lesson_id=prev.id) }}">Previous: {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+        {% if next %}<a class="btn ghost" href="{{ url_for('pages.lesson', lesson_id=next.id) }}">Next: {{ next.title }}</a>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/practice.js') }}"></script>{% endblock %}

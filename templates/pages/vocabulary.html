@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Vocabulary{% endblock %}
+{% block crumbs %}Vocabulary{% endblock %}
+{% block content %}
+<div class="hello">
+  <div>
+    <h1 style="font-size:2rem">Vocabulary</h1>
+    <p>Spaced repetition: each word comes back just before you would forget it. Words you miss come back sooner.</p>
+  </div>
+  <a class="btn primary lg" href="{{ url_for('pages.vocab_review') }}">Review now{% if stats.due %} ({{ stats.due }} due){% endif %}</a>
+</div>
+
+<section class="stats-strip">
+  <div class="stat"><span class="v">{{ stats.total }}</span><span class="k">Words in your deck</span></div>
+  <div class="stat"><span class="v">{{ stats.learned }}</span><span class="k">Reviewed at least once</span></div>
+  <div class="stat"><span class="v">{{ stats.mastered }}</span><span class="k">Mastered</span><span class="d">Long review interval, few mistakes</span></div>
+  <div class="stat"><span class="v">{{ stats.forgotten|length }}</span><span class="k">Often forgotten</span><span class="d">These appear more frequently</span></div>
+</section>
+
+<div class="grid g-main" style="margin-top:24px">
+  <section class="panel">
+    <div class="panel-head"><h3>My collection</h3><span class="small muted">{{ current_user.new_words_per_day }} new words per day (change in Settings)</span></div>
+    {% if rows %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Word</th><th>Meaning</th><th>Level</th><th>Mastery</th><th>Next review</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td><strong>{{ r.word }}</strong> <button class="say-btn" type="button" data-say="{{ r.word }}" aria-label="Listen">{{ icon('play') }}</button></td>
+            <td>{% if show_darija and r.darija %}<span class="darija-inline">{{ r.darija }}</span>{% else %}<span class="muted">{{ r.definition }}</span>{% endif %}</td>
+            <td>{{ r.level }}</td>
+            <td>{{ r.card.mastery }}%{% if r.card.lapses >= 2 %} <span class="badge saffron">forgotten {{ r.card.lapses }}x</span>{% endif %}</td>
+            <td class="small muted">{{ r.card.due_date.strftime('%d %b') if r.card.due_date else '' }}</td>
+            <td><button class="btn sm ghost danger del" data-id="{{ r.card.id }}" type="button">Remove</button></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty"><h3>Your deck is empty</h3><p>Start a review: today's new words are added automatically. You can also add whole topics on the right.</p>
+      <a class="btn primary" href="{{ url_for('pages.vocab_review') }}">Start today's review</a></div>
+    {% endif %}
+  </section>
+
+  <div class="stack">
+    <section class="panel">
+      <h3>Add your own word</h3>
+      <form id="custom-word" class="stack">
+        <div><label for="cw">English word or phrase</label><input id="cw" name="word" type="text" required></div>
+        <div><label for="cd">Darija translation</label><input id="cd" name="darija" type="text" dir="auto"></div>
+        <div><label for="cdef">Definition (optional)</label><input id="cdef" name="definition" type="text"></div>
+        <div><label for="cex">Example sentence (optional)</label><input id="cex" name="example" type="text"></div>
+        <button class="btn primary">{{ icon('plus') }} Add to my deck</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h3>Topics</h3>
+      <ul class="list-plain">
+        {% for t in topics %}
+        <li class="row between">
+          <span><span class="lvl">{{ t.level }}</span> {% if t.unlocked %}<a href="{{ url_for('pages.vocab_topic', topic_id=t.id) }}">{{ t.title }}</a>{% else %}<span class="faint">{{ t.title }}</span>{% endif %}</span>
+          <span class="small muted">{{ t.owned }} / {{ t.count }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById("custom-word").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    const r = await HE.api("/api/vocab/add", Object.assign({custom: true}, Object.fromEntries(f)));
+    HE.toast(r.added ? "Word added" : "This word is already in your deck");
+    setTimeout(() => location.reload(), 700);
+  } catch (err) { HE.toast(err.message); }
+});
+document.querySelectorAll(".del").forEach(b => b.addEventListener("click", async () => {
+  if (!confirm("Remove this word and its review history?")) return;
+  try { await HE.api("/api/vocab/" + b.dataset.id, {}, "DELETE"); b.closest("tr").remove(); HE.toast("Word removed"); }
+  catch (err) { HE.toast(err.message); }
+}));
+</script>
+{% endblock %}

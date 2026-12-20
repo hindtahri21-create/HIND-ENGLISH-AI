@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block crumbs %}Settings{% endblock %}
+{% block content_class %}narrow{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Settings</h1></div>
+
+<form method="post" class="panel" onsubmit="localStorage.setItem('he-theme', document.getElementById('theme').value)">
+  <h3>Learning preferences</h3>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="grid g-2" style="gap:16px">
+    <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" value="{{ current_user.name }}"></div>
+    <div class="field"><label for="goal">Daily goal (XP)</label><input id="goal" name="daily_goal_xp" type="number" min="10" max="500" value="{{ current_user.daily_goal_xp }}"><p class="help">60 XP is about 20 to 30 minutes.</p></div>
+    <div class="field"><label for="nw">New words per day</label><input id="nw" name="new_words_per_day" type="number" min="0" max="30" value="{{ current_user.new_words_per_day }}"></div>
+    <div class="field"><label for="ds">Darija support</label>
+      <select id="ds" name="darija_support">
+        {% for v, l in [('auto','Automatic: less Darija as my level rises'),('full','Full Darija explanations'),('balanced','English first, with Darija'),('minimal','English only')] %}
+        <option value="{{ v }}" {{ 'selected' if current_user.darija_support == v }}>{{ l }}</option>{% endfor %}
+      </select><p class="help">Currently: {{ darija_mode }}.</p></div>
+    <div class="field"><label for="rate">Speech speed: <span id="rate-v">{{ current_user.speech_rate }}</span></label><input id="rate" name="speech_rate" type="range" min="0.6" max="1.2" step="0.05" value="{{ current_user.speech_rate }}"></div>
+    <div class="field"><label for="theme">Theme</label><select id="theme" name="theme"><option value="dark" {{ 'selected' if current_user.theme == 'dark' }}>Dark</option><option value="light" {{ 'selected' if current_user.theme == 'light' }}>Light</option></select></div>
+  </div>
+  <button class="btn primary">Save settings</button>
+</form>
+
+<section class="panel">
+  <h3>Voice</h3>
+  <div class="field"><label for="voice">English voice for audio</label><select id="voice"></select><p class="help">Voices come from your operating system and browser. Edge and Chrome offer the most natural ones. Saved on this device.</p></div>
+  <div class="row">
+    <button class="btn" type="button" id="test-voice">Play a test sentence</button>
+    <button class="btn" type="button" id="test-mic">Test the microphone</button>
+    <span class="small muted" id="mic-result"></span>
+  </div>
+</section>
+
+<section class="panel">
+  <h3>AI teacher</h3>
+  {% if ai.provider == 'openai_compatible' %}
+    <p>Online provider configured: <strong>{{ ai.model or 'model missing' }}</strong> at <code>{{ ai.base_url or 'AI_BASE_URL missing' }}</code>{{ ', API key set' if ai.has_key else ', no API key (fine for local Ollama)' }}.</p>
+  {% else %}
+    <p>The <strong>free offline teacher</strong> is active. Every feature works without an API: lessons, quizzes, exams, corrections, scripted conversations and pronunciation.</p>
+    <p class="small muted">An online provider adds free-form conversations and detailed writing feedback. Free options: Groq or Google Gemini (free tiers with limits), or Ollama running on your own computer. Set it up in the <code>.env</code> file, as explained in the README, then restart the app.</p>
+  {% endif %}
+  <button class="btn" type="button" id="ai-test">Test the connection</button> <span class="small muted" id="ai-result"></span>
+</section>
+
+<section class="panel">
+  <h3>Backup and restore</h3>
+  <p class="small muted">Export downloads all your progress as a JSON file. Restoring replaces your current progress with the file's content.</p>
+  <div class="row">
+    <a class="btn" href="{{ url_for('pages.export_data') }}">Download backup</a>
+    <form method="post" action="{{ url_for('pages.import_data') }}" enctype="multipart/form-data" class="row" onsubmit="return confirm('Replace all your current progress with this backup?')">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="file" name="backup" accept="application/json,.json" required aria-label="Backup file">
+      <button class="btn">Restore backup</button>
+    </form>
+  </div>
+</section>
+
+<form method="post" action="{{ url_for('pages.change_password') }}" class="panel">
+  <h3>Change password</h3>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="grid g-2" style="gap:16px">
+    <div class="field"><label for="cur">Current password</label><input id="cur" name="current" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="new">New password</label><input id="new" name="new" type="password" minlength="8" autocomplete="new-password" required></div>
+  </div>
+  <button class="btn">Change password</button>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  const rate = document.getElementById("rate");
+  rate.addEventListener("input", () => { document.getElementById("rate-v").textContent = rate.value; document.body.dataset.speechRate = rate.value; });
+  const sel = document.getElementById("voice");
+  function fill() {
+    const vs = Speech.voices();
+    const saved = localStorage.getItem("he-voice");
+    sel.innerHTML = '<option value="">Automatic</option>' + vs.map(v => `<option ${v.name === saved ? "selected" : ""}>${HE.esc(v.name)}</option>`).join("");
+    if (!Speech.canSpeak) sel.innerHTML = '<option>Speech synthesis is not available in this browser</option>';
+  }
+  fill(); setTimeout(fill, 600);
+  sel.addEventListener("change", () => { localStorage.setItem("he-voice", sel.value); });
+  document.getElementById("test-voice").addEventListener("click", () => Speech.speak("I have been working here for two years."));
+  document.getElementById("test-mic").addEventListener("click", async () => {
+    const out = document.getElementById("mic-result");
+    out.textContent = "Say something in English…";
+    try { const t = await Speech.listen(); out.textContent = t ? `Heard: “${t}”` : "Nothing recognised."; }
+    catch (e) { out.textContent = Speech.errorMessage(e); }
+  });
+  document.getElementById("ai-test").addEventListener("click", async () => {
+    const out = document.getElementById("ai-result"); out.textContent = "Testing…";
+    try { const r = await HE.api("/api/ai/test", {}); out.textContent = r.message; } catch (e) { out.textContent = e.message; }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} result{% endblock %}
+{% block crumbs %}<a href="{{ url_for('pages.assessments') }}">Tests and exams</a> / Result{% endblock %}
+{% block content_class %}narrow{% endblock %}
+{% block content %}
+{% set fb = r.feedback %}
+<section class="panel result-hero">
+  <div class="big-score">{{ r.score|round|int }}%</div>
+  <div>
+    {% if r.kind == 'placement' %}<span class="badge accent verdict">Study level set to {{ current_user.working_level }}</span>
+    {% elif r.passed %}<span class="badge sage verdict">{{ 'Passed' if r.kind in ('level','lesson') else 'Good result' }}</span>
+    {% else %}<span class="badge danger verdict">{{ 'Not passed yet' if r.kind in ('level','lesson') else 'Keep practising' }}</span>{% endif %}
+    <h1 style="font-size:1.4rem;margin:4px 0">{{ title }}{% if r.level %} <span class="lvl">{{ r.level }}</span>{% endif %}</h1>
+    <p class="muted" style="margin:0">{{ fb.message }}</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h3>Skill by skill</h3>
+  {% if fb.skills %}
+  <div class="skills">
+    {% for s in fb.skills %}
+    <div class="skill-row">
+      <span>{{ s.skill }}</span>
+      <div class="bar"><span class="{{ 'low' if s.score < 60 else 'mid' if s.score < 75 else 'high' }}" style="width:{{ s.score }}%"></span><i></i></div>
+      <span class="num">{{ s.score|round|int }}%</span>
+    </div>
+    {% endfor %}
+  </div>
+  <h4 style="margin-top:24px">What to do next</h4>
+  <ul class="list-plain">
+    {% for s in fb.skills if s.status != 'good' %}
+      <li><strong>{{ s.skill }}</strong> <span class="badge {{ 'danger' if s.status == 'needs work' else 'saffron' }}">{{ s.status }}</span><br><span class="small muted">{{ s.tip }}</span></li>
+    {% else %}
+      <li class="small muted">All skills are at a good level for this test. Keep your daily routine to maintain them.</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+{% if fb.review %}
+<section class="panel">
+  <div class="panel-head"><h3>Question review</h3><button class="btn sm ghost" type="button" data-toggle="#review" aria-expanded="false">Show answers</button></div>
+  <div id="review" hidden>
+    <ul class="list-plain">
+    {% for q in fb.review %}
+      <li>
+        <div class="row between"><strong class="small">{{ loop.index }}. {{ q.prompt }}</strong><span class="badge {{ 'sage' if q.correct else 'danger' }}">{{ q.score }}%</span></div>
+        {% if q.type not in ('mc','listen_mc') %}<div class="small">Your answer: {{ q.given if q.given not in (none, '') else '(no answer)' }}</div>{% endif %}
+        {% if q.answer and not q.correct %}<div class="small" style="color:var(--sage)">Correct: {{ q.answer }}</div>{% endif %}
+        {% if q.feedback %}<div class="small muted">{{ q.feedback }}</div>{% endif %}
+        {% for c in q.corrections %}<div class="small"><span style="color:var(--danger);text-decoration:line-through">{{ c.original }}</span> → <span style="color:var(--sage)">{{ c.corrected }}</span></div>{% endfor %}
+      </li>
+    {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+<div class="row" style="margin-top:24px">
+  {% if lesson %}
+    <a class="btn {{ '' if r.passed else 'primary' }}" href="{{ url_for('pages.lesson', lesson_id=lesson.id) }}">Back to the lesson</a>
+    {% if r.passed %}<a class="btn primary" href="{{ url_for('pages.dashboard') }}">Continue to the next step</a>{% endif %}
+  {% elif r.kind == 'placement' %}
+    <a class="btn primary" href="{{ url_for('pages.curriculum') }}">Open my learning path</a>
+  {% else %}
+    <a class="btn primary" href="{{ url_for('pages.dashboard') }}">Back to the dashboard</a>
+    <a class="btn" href="{{ url_for('pages.progress') }}">See my progress</a>
+  {% endif %}
+  <a class="btn ghost" href="{{ url_for('pages.tutor', mode='revision') }}">Revise my mistakes</a>
+</div>
+{% endblock %}

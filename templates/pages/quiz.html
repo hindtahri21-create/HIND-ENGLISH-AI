@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block crumbs %}<a href="{{ back }}">Back</a> / {{ title }}{% endblock %}
+{% block content %}
+<div class="quiz-wrap" id="quiz" data-session="{{ session.id }}">
+  <div class="row between">
+    <h1 style="margin:0;font-size:1.5rem">{{ title }}{% if session.level %} <span class="lvl">{{ session.level }}</span>{% endif %}</h1>
+    <span class="small muted">{{ questions|length }} questions</span>
+  </div>
+  {% if session.kind in ('level','mock') %}
+    <p class="callout info" style="margin-top:16px">This exam covers six skills. You need {{ config.PASS_OVERALL }}% overall and at least {{ config.PASS_PER_SKILL }}% in each skill{% if session.kind == 'mock' %} (mock: practice only, it does not certify){% endif %}. Speaking questions use your microphone; Chrome or Edge recommended. Your answers are saved in this tab if you reload.</p>
+  {% endif %}
+  <div class="quiz-progress"><span style="width:0"></span></div>
+  <div class="panel q-card">
+    <div class="q-meta"></div>
+    <div class="q-body"></div>
+    <div class="q-nav">
+      <button class="btn ghost prev" type="button">Previous</button>
+      <button class="btn primary next" type="button">Next question</button>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="quiz-data">{{ questions_json|safe }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>{% endblock %}

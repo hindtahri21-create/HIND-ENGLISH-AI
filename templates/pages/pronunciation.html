@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Pronunciation{% endblock %}
+{% block crumbs %}Pronunciation{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Pronunciation training</h1>
+  <p>Sets built around the sounds that are hardest for Darija speakers: P and B, V and F, the two TH sounds, short and long vowels, consonant clusters, -ed endings, word stress and technical vocabulary.</p>
+</div>
+<p class="callout warn" style="margin-bottom:24px"><strong>How scoring works.</strong> Your browser turns speech into words. The score is the share of target words it recognised. That shows whether a listener would understand you, but it is not a sound-by-sound (phoneme) analysis. Use the slow playback and the Darija tips to work on individual sounds.</p>
+
+<div class="grid g-main">
+  <div class="scenario-list" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">
+    {% for p in sets %}
+      <a class="scenario" href="{{ url_for('pages.pronunciation_set', set_id=p.id) }}">
+        <span class="small muted">{{ p.category }}</span>
+        <h3>{{ p.title }}</h3>
+        <p>{{ p['items']|length }} items</p>
+      </a>
+    {% endfor %}
+  </div>
+  <section class="panel">
+    <h3>Your trend</h3>
+    {% if trend %}
+      <div class="chart" id="trend"></div>
+      <p class="small muted">Last {{ trend|length }} attempts. Average {{ (trend|sum(attribute='score') / trend|length)|round|int }}%.</p>
+    {% else %}
+      <p class="muted small">No attempts yet. Open a set and record yourself: your scores will appear here.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% if trend %}<script>
+  const t = {{ trend|map(attribute='score')|list|tojson }};
+  Charts.lineChart(document.getElementById("trend"), t.map((_, i) => String(i + 1)), [{name: "Score", values: t}], {height: 180, label: "Pronunciation score trend"});
+</script>{% endif %}
+{% endblock %}

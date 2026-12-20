@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/widgets.html" import say %}
+{% block title %}{{ sc.title }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('pages.conversation') }}">Real-life speaking</a> / {{ sc.title }}{% endblock %}
+{% block content %}
+<div class="grid g-main">
+  <section class="chat" id="chat" data-mode="conversation" data-scenario="{{ sc.id }}" style="height:calc(100vh - 150px);min-height:540px">
+    <div class="chat-head">
+      <div><strong>{{ sc.title }}</strong> <span class="lvl">{{ sc.level }}</span></div>
+      <div class="row">
+        <label class="check small" style="margin:0"><input type="checkbox" id="auto-speak" checked> Teacher speaks</label>
+        <label class="check small" style="margin:0" title="After the teacher speaks, the microphone opens automatically"><input type="checkbox" id="hands-free"> Hands-free</label>
+        <button class="btn sm ghost reset" type="button">Restart</button>
+      </div>
+    </div>
+    <div class="messages" aria-live="polite">
+      {% for m in history %}
+        {% if m.role == 'assistant' %}<div class="msg assistant" data-raw="{{ m.content }}"></div>
+        {% else %}<div class="msg user">{{ m.content }}</div>{% endif %}
+      {% endfor %}
+    </div>
+    <div class="row" style="padding:0 12px 8px;gap:6px">
+      <button class="btn sm ghost" type="button" data-quick="start">Start</button>
+      <button class="btn sm ghost" type="button" data-quick="repeat">Repeat</button>
+      <button class="btn sm ghost" type="button" data-quick="simplify">Simplify</button>
+    </div>
+    <form class="composer">
+      <textarea placeholder="Type or press the microphone" aria-label="Your answer" rows="1"></textarea>
+      <button class="btn icon mic" type="button" aria-label="Answer by voice">{{ icon('mic') }}</button>
+      <button class="btn icon primary" aria-label="Send">{{ icon('send') }}</button>
+    </form>
+  </section>
+
+  <aside class="stack">
+    <section class="panel">
+      <h3>The situation</h3>
+      <p>{{ sc.description }}</p>
+      {% if show_darija %}<p class="darija">{{ sc.darija }}</p>{% endif %}
+      <p class="small muted">The teacher plays {{ sc.role }}.</p>
+    </section>
+    <section class="panel">
+      <h3>Useful phrases</h3>
+      <div class="phrases">
+        {% for en, ar in sc.phrases %}
+        <div class="phrase">{{ say(en) }}<div><div>{{ en }}</div>{% if show_darija %}<div class="small muted darija">{{ ar }}</div>{% endif %}</div></div>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="panel small muted">
+      <strong style="color:var(--text)">Voice tips</strong>
+      <p style="margin:6px 0 0">Press the microphone, speak a full sentence, then pause. Recognition works best in Chrome or Edge with a quiet room. If the browser asks, allow microphone access.</p>
+      <p style="margin:6px 0 0" id="voice-support"></p>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tutor.js') }}"></script>
+<script>
+  const vs = document.getElementById("voice-support");
+  vs.textContent = (Speech.canListen ? "Speech recognition: available. " : "Speech recognition: not available in this browser, type your answers. ")
+    + (Speech.canSpeak ? "Audio playback: available." : "Audio playback: not available.");
+</script>
+{% endblock %}

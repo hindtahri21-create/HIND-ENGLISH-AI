@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Review words{% endblock %}
+{% block crumbs %}<a href="{{ url_for('pages.vocabulary') }}">Vocabulary</a> / Review{% endblock %}
+{% block content %}
+<div class="flash-stage">
+  <div class="row between" style="margin-bottom:16px">
+    <h1 style="margin:0;font-size:1.5rem">Daily review</h1>
+    <label class="row small" style="margin:0;gap:8px">Show
+      <select id="direction" style="width:auto">
+        <option value="en">English first</option>
+        <option value="ar">Darija first</option>
+      </select>
+    </label>
+  </div>
+  <div id="review">
+    <p class="small muted counter">Loading…</p>
+    <div class="card3d">
+      <div class="fcard" tabindex="0" role="button" aria-label="Flashcard. Press Enter to reveal the answer.">
+        <div class="fface front"></div>
+        <div class="fface back"></div>
+      </div>
+    </div>
+    <div class="grades" hidden>
+      <button class="btn again" data-grade="0" type="button">Again<small>Forgot it (1)</small></button>
+      <button class="btn" data-grade="1" type="button">Hard<small>Remembered with effort (2)</small></button>
+      <button class="btn" data-grade="2" type="button">Good<small>Remembered (3)</small></button>
+      <button class="btn easy" data-grade="3" type="button">Easy<small>Instant (4)</small></button>
+    </div>
+    <p class="small faint" style="margin-top:16px">Be honest with yourself: choosing Again for a word you forgot is what makes it come back more often.</p>
+  </div>
+  <div id="review-done" class="panel empty" hidden>
+    <h3>Review complete</h3>
+    <p>You reviewed <span class="n">0</span> card(s). New cards will be due tomorrow.</p>
+    <div class="row" style="justify-content:center">
+      <a class="btn primary" href="{{ url_for('pages.dashboard') }}">Back to the dashboard</a>
+      <a class="btn" href="{{ url_for('pages.tutor', mode='vocabulary') }}">Practise words with the teacher</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/vocab.js') }}"></script>{% endblock %}

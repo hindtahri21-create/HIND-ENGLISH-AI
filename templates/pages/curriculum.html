@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Learning path {{ level }}{% endblock %}
+{% block crumbs %}Learning path / {{ level }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Learning path</h1>
+  <p>Five CEFR levels. A new level opens only after you pass the exam of the level before, or after the placement test puts you there.</p>
+</div>
+
+<nav class="level-tabs" aria-label="Levels">
+  {% for lvl in LEVELS %}
+    {% set st = level_stats[lvl] %}
+    <a href="{{ url_for('pages.curriculum', level=lvl) }}" class="{{ 'active' if lvl == level }} {{ 'locked' if not st.unlocked }}" aria-current="{{ 'page' if lvl == level else 'false' }}">
+      <strong>{{ lvl }}</strong>
+      <span>{% if st.certified %}Certified{% elif not st.unlocked %}Locked{% else %}{{ st.done }} / {{ st.total }} lessons{% endif %}</span>
+    </a>
+  {% endfor %}
+</nav>
+
+<section class="panel" style="margin-bottom:32px">
+  <div class="grid g-2">
+    <div>
+      <h2>{{ level }}: {{ info.name }}</h2>
+      {% if show_darija %}<p class="darija">{{ info.darija }}</p>{% endif %}
+    </div>
+    <div>
+      <h4 class="muted" style="font-weight:500">At the end of this level you can</h4>
+      <ul style="margin:0;padding-left:18px">{% for c in info.can_do %}<li>{{ c }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+  {% if not unlocked %}
+    <p class="callout warn" style="margin-top:16px">This level is locked. Pass the {{ current_user.working_level }} end-of-level exam to open it. You can preview the lesson titles below.</p>
+  {% endif %}
+</section>
+
+{% for m in modules %}
+<section class="module">
+  <div class="module-head"><h2>{{ m.title }}</h2><span class="small muted">{{ m.lessons|length }} lessons</span></div>
+  <div class="lessons">
+    {% for lid in m.lessons %}
+      {% set l = lessons[lid] %}{% set p = progress.get(lid) %}
+      {% set done = p and p.status == 'completed' %}
+      <a class="lesson-row {{ 'done' if done }} {{ 'locked' if not unlocked }}" href="{{ url_for('pages.lesson', lesson_id=lid) }}">
+        <span class="idx">{% if done %}{{ icon('check') }}{% elif not unlocked %}{{ icon('lock') }}{% else %}{{ l.order }}{% endif %}</span>
+        <span><span class="t">{{ l.title }}</span><br><span class="m">{% if l.vocab_title %}Words: {{ l.vocab_title }}{% endif %}{% if l.scenario_id %}, with a speaking scenario{% endif %}</span></span>
+        <span class="small muted">{% if p %}Best {{ p.best_score }}%{% endif %}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% if unlocked %}
+<section class="panel">
+  <div class="row between">
+    <div><h3 style="margin:0">{{ level }} end-of-level exam</h3><p class="muted small" style="margin:4px 0 0">Grammar, vocabulary, reading, listening, writing and speaking. Pass mark: 70% overall and 60% in every skill.</p></div>
+    <a class="btn" href="{{ url_for('pages.assessments') }}">Go to exams</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="empty">
+  <h1>{{ code }}</h1>
+  <h3>{{ title }}</h3>
+  <p>{{ message }}</p>
+  <a class="btn primary" href="{{ url_for('pages.dashboard') }}">Go to the dashboard</a>
+</div>
+{% endblock %}
+{% block bare %}
+<div class="empty" style="min-height:100vh;display:grid;place-content:center">
+  <h1>{{ code }}</h1><h3>{{ title }}</h3><p>{{ message }}</p>
+  <a class="btn primary" href="{{ url_for('pages.index') }}">Go to the home page</a>
+</div>
+{% endblock %}

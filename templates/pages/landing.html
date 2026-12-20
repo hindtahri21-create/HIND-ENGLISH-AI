@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block bare %}
+<div class="auth">
+  {% include "partials/auth_art.html" %}
+  <div class="auth-form">
+    <div style="max-width:380px;width:100%">
+      <h2>Start learning</h2>
+      <p class="muted">A short placement test sets your starting point. Then you get lessons, voice practice and a weekly plan built around your weak points.</p>
+      <div class="stack" style="margin-top:24px">
+        <a class="btn primary lg" style="width:100%" href="{{ url_for('auth.register') }}">Create an account</a>
+        <a class="btn lg" style="width:100%" href="{{ url_for('auth.login') }}">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>Charts.dimLine(document.getElementById("auth-dim"), {percent: 38, certified: ["A0","A1"], working: "A2", who: "Example learner"});</script>{% endblock %}

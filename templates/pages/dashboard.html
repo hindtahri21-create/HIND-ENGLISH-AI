@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block crumbs %}Dashboard{% endblock %}
+{% block content %}
+<section class="hello">
+  <div>
+    <h1>Welcome back, {{ current_user.name }}.</h1>
+    <p>{% if not current_user.placement_done %}Take the placement test first so lessons match your real level.{% elif next_lesson %}Your next step is ready: {{ next_lesson.title }}.{% else %}You finished every {{ current_user.working_level }} lesson. The level exam is next.{% endif %}</p>
+  </div>
+  <div class="row">
+    {% if not current_user.placement_done %}
+      <a class="btn primary lg" href="{{ url_for('pages.placement') }}">Take the placement test</a>
+    {% elif next_lesson %}
+      <a class="btn primary lg" href="{{ url_for('pages.lesson', lesson_id=next_lesson.id) }}">Continue learning</a>
+    {% else %}
+      <a class="btn primary lg" href="{{ url_for('pages.assessments') }}">Go to the {{ current_user.working_level }} exam</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="b2-title">
+  <div class="panel-head">
+    <h2 id="b2-title" style="font-size:1.05rem">Estimated progress toward B2</h2>
+    <span class="small muted">Certified: {{ current_user.certified_levels|join(', ') or 'none yet' }}</span>
+  </div>
+  <div class="dimline" id="dim"></div>
+  <div class="dim-caption">
+    <span>An estimate from lessons and skill scores. Only end-of-level exams certify a level.</span>
+    <span>{{ lessons_done }} of {{ lessons_total }} {{ current_user.working_level }} lessons done</span>
+  </div>
+</section>
+
+<section class="stats-strip" style="margin-top:24px" aria-label="Key numbers">
+  <div class="stat"><span class="v">{{ streak }} day{{ '' if streak == 1 else 's' }}</span><span class="k">Learning streak</span><span class="d">{{ 'Practise today to keep it' if today_xp == 0 else 'Active today' }}</span></div>
+  <div class="stat"><span class="v">{{ today_xp }} / {{ current_user.daily_goal_xp }}</span><span class="k">Today's XP goal</span><span class="d">{{ 'Goal reached' if today_xp >= current_user.daily_goal_xp else (current_user.daily_goal_xp - today_xp) ~ ' XP to go' }}</span></div>
+  <div class="stat"><span class="v">{{ overall_done }} / {{ overall_total }}</span><span class="k">Lessons completed</span><span class="d">A0 to B2 curriculum</span></div>
+  <div class="stat"><span class="v">{{ vocab.learned }}</span><span class="k">Words learned</span><span class="d">{{ vocab.mastered }} mastered, {{ vocab.due }} due now</span></div>
+</section>
+
+<div class="grid g-main" style="margin-top:24px">
+  <div class="stack">
+    <section class="panel next-lesson">
+      {% if not current_user.placement_done %}
+        <span class="muted small">First step</span>
+        <h3>Placement test</h3>
+        <p class="muted">About 30 questions across all levels: grammar, vocabulary and listening. 15 minutes.</p>
+        <div class="row"><a class="btn primary" href="{{ url_for('pages.placement') }}">Start the test</a>
+        <form method="post" action="{{ url_for('pages.placement_skip') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost">I am a complete beginner</button></form></div>
+      {% elif next_lesson %}
+        <span class="muted small">Recommended next lesson, {{ next_lesson.level }}, {{ next_lesson.module_title }}</span>
+        <h3>{{ next_lesson.title }}</h3>
+        <p class="muted">{% if next_lesson.grammar_id %}Grammar, vocabulary ({{ next_lesson.vocab_title }}), listening, speaking{% if next_lesson.reading_id %}, reading{% endif %} and writing, then a short quiz.{% else %}Vocabulary ({{ next_lesson.vocab_title }}), listening and speaking, then a short quiz.{% endif %}</p>
+        <div class="row"><a class="btn primary" href="{{ url_for('pages.lesson', lesson_id=next_lesson.id) }}">Open lesson</a>
+        <a class="btn ghost" href="{{ url_for('pages.vocab_review') }}">Review words first ({{ vocab.due }} due)</a></div>
+      {% else %}
+        <span class="muted small">Level {{ current_user.working_level }} complete</span>
+        <h3>Ready for the {{ current_user.working_level }} exam?</h3>
+        <p class="muted">To pass: 70% overall and at least 60% in grammar, vocabulary, reading, listening, writing and speaking.</p>
+        <a class="btn primary" href="{{ url_for('pages.assessments') }}">See the exam</a>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>Skills</h3><span class="small muted">The thin line marks 60%, the minimum per skill in level exams.</span></div>
+      <div class="skills">
+        {% for key in ['grammar','vocabulary','reading','writing','listening','speaking','pronunciation','fluency'] %}
+          {% set s = scores[key] %}
+          <div class="skill-row">
+            <span>{{ labels[key] }}</span>
+            <div class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ s|round|int if s is not none else 0 }}" aria-label="{{ labels[key] }}">
+              <span class="{{ 'low' if s is not none and s < 60 else 'mid' if s is not none and s < 75 else 'high' }}" style="width:{{ s if s is not none else 0 }}%"></span><i></i>
+            </div>
+            <span class="num {{ 'na' if s is none }}">{{ s|round|int ~ '%' if s is not none else 'n/a' }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="small faint" style="margin:12px 0 0">Grammar mastery across topics: {{ grammar_avg|round|int ~ '%' if grammar_avg is not none else 'not measured yet' }}. Pronunciation (recent attempts): {{ pron_avg ~ '%' if pron_avg is not none else 'not measured yet' }}.</p>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel">
+      <div class="goal-ring">
+        <svg id="ring" role="img" aria-label="Daily goal {{ today_xp }} of {{ current_user.daily_goal_xp }} XP"></svg>
+        <div><h3 style="margin:0">Daily goal</h3><p class="muted small" style="margin:4px 0 0">{{ today_xp }} of {{ current_user.daily_goal_xp }} XP today. Lessons give 30 XP, reviews 2 XP per card, conversations 3 XP per message.</p></div>
+      </div>
+      <hr>
+      <h4>This week</h4>
+      <div class="chart" id="week"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>Needs attention</h3><a class="small" href="{{ url_for('pages.progress') }}">Full report</a></div>
+      {% if weaknesses %}
+      <ul class="list-plain">
+        {% for w in weaknesses %}
+          <li class="weak-item"><strong>{{ w.title }}</strong><span>{{ w.detail }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <p class="muted small">Nothing urgent. Keep your daily routine.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+  Charts.dimLine(document.getElementById("dim"), {percent: {{ b2 }}, certified: {{ current_user.certified_levels|tojson }}, working: "{{ current_user.working_level }}"});
+  Charts.ring(document.getElementById("ring"), {{ today_xp }} / {{ current_user.daily_goal_xp }});
+  Charts.barChart(document.getElementById("week"), {{ week|tojson }}.map(d => ({label: d.label, value: d.xp})), {goal: {{ current_user.daily_goal_xp }}, height: 150, label: "XP per day this week"});
+</script>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Placement test{% endblock %}
+{% block crumbs %}Tests and exams / Placement{% endblock %}
+{% block content_class %}narrow{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Placement test</h1>
+  <p>Thirty questions, from absolute beginner to upper-intermediate. Stop guessing when questions become too hard: wrong guesses make the result less accurate.</p>
+</div>
+<div class="panel stack">
+  <div class="darija">هاد الاختبار كيعاونا نعرفو منين نبداو. ماشي امتحان ديال النجاح ولا الرسوب. إلا ما عرفتيش شي سؤال، خليه خاوي وكملي.</div>
+  <ul>
+    <li>Grammar and vocabulary for each level, A0 to B2.</li>
+    <li>One listening question per level. Turn on your sound.</li>
+    <li>Your result sets the level you study. It does not certify a level: each level is certified only by its end-of-level exam, which also tests writing and speaking.</li>
+  </ul>
+  {% if last %}<p class="callout info">Last placement: {{ last.created_at.strftime('%d %b %Y') }}, score {{ last.score|round|int }}%. Taking it again will change your study level.</p>{% endif %}
+  <form method="post" action="{{ url_for('pages.quiz_start') }}" class="row">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="placement">
+    <button class="btn primary lg">Start the placement test</button>
+  </form>
+  {% if not current_user.placement_done %}
+  <form method="post" action="{{ url_for('pages.placement_skip') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn ghost">I am a complete beginner: start at A0</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

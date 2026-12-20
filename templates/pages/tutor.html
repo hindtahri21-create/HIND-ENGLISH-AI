@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}AI teacher{% endblock %}
+{% block crumbs %}AI teacher / {{ modes[mode][0] }}{% endblock %}
+{% block content %}
+<div class="chat-layout">
+  <nav class="modes" aria-label="Teaching modes">
+    {% for key, (title, desc) in modes.items() %}
+      {% if key == 'conversation' %}
+        <a href="{{ url_for('pages.conversation') }}"><strong>{{ title }}</strong><span>{{ desc }}</span></a>
+      {% else %}
+        <a href="{{ url_for('pages.tutor', mode=key) }}" class="{{ 'active' if key == mode }}" aria-current="{{ 'page' if key == mode else 'false' }}"><strong>{{ title }}</strong><span>{{ desc }}</span></a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+
+  <section class="chat" id="chat" data-mode="{{ mode }}">
+    <div class="chat-head">
+      <div><strong>{{ modes[mode][0] }} mode</strong> <span class="small muted">{{ 'Online AI with offline corrections' if ai_online and mode in ('learn','practice') else 'Offline teacher' }}</span></div>
+      <div class="row">
+        <label class="check small" style="margin:0"><input type="checkbox" id="auto-speak"> Read replies aloud</label>
+        <button class="btn sm ghost reset" type="button">Clear</button>
+      </div>
+    </div>
+    <div class="messages" aria-live="polite">
+      {% for m in history %}
+        {% if m.role == 'assistant' %}<div class="msg assistant" data-raw="{{ m.content }}"></div>
+        {% else %}<div class="msg user">{{ m.content }}</div>{% endif %}
+      {% endfor %}
+    </div>
+    <div class="row" style="padding:0 12px 8px;gap:6px">
+      {% if mode == 'learn' %}
+        <button class="btn sm ghost" type="button" data-quick="present perfect">Present perfect</button>
+        <button class="btn sm ghost" type="button" data-quick="since or for">since / for</button>
+        <button class="btn sm ghost" type="button" data-quick="passive">Passive</button>
+        <button class="btn sm ghost" type="button" data-quick="next">Give me an exercise</button>
+      {% elif mode in ('practice','grammar','exam','vocabulary','revision') %}
+        <button class="btn sm ghost" type="button" data-quick="start">{{ 'Start' if not history else 'Next question' }}</button>
+      {% endif %}
+    </div>
+    <form class="composer">
+      <textarea placeholder="Type or press the microphone" aria-label="Message" rows="1"></textarea>
+      <button class="btn icon mic" type="button" aria-label="Speak">{{ icon('mic') }}</button>
+      <button class="btn icon primary" aria-label="Send">{{ icon('send') }}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/tutor.js') }}"></script>{% endblock %}

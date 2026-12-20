@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# Secrets and local data (never commit these)
+.env
+database/*.db
+database/*.db-journal
+logs/*.log*
+backups/*
+!backups/.gitkeep
+!database/.gitkeep
+!logs/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

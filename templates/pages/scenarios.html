@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Real-life speaking{% endblock %}
+{% block crumbs %}Real-life speaking{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Real-life speaking</h1>
+  <p>Role-play conversations by voice or text. The teacher asks questions, you answer, and every answer is corrected. Say <em>repeat</em> or <em>simplify</em> at any time.</p>
+</div>
+{% if not ai_online %}
+<p class="callout" style="margin-bottom:24px">The offline teacher follows a fixed script for each scenario and corrects common mistakes. For free, unscripted conversations, connect a free AI provider in <code>.env</code> (see the README).</p>
+{% endif %}
+{% for cat in ['Everyday', 'Work', 'Engineering', 'Career'] %}
+<section class="module">
+  <div class="module-head"><h2>{{ {'Everyday':'Everyday life','Work':'At work','Engineering':'Professional English for engineers','Career':'Career and interviews'}[cat] }}</h2></div>
+  <div class="scenario-list">
+    {% for s in scenarios if s.category == cat %}
+      <a class="scenario" href="{{ url_for('pages.conversation_room', scenario_id=s.id) }}">
+        <span class="row between"><h3>{{ s.title }}</h3><span class="lvl">{{ s.level }}</span></span>
+        <p>{{ s.description }}</p>
+        {% if not unlocked(s.level) %}<p class="small" style="color:var(--saffron)">Above your current level: expect difficulty.</p>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

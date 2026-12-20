@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "partials/widgets.html" import say %}
+{% block title %}{{ title }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('pages.vocabulary') }}">Vocabulary</a> / {{ title }}{% endblock %}
+{% block content %}
+<div class="hello">
+  <div><span class="lvl">{{ level }}</span><h1 style="font-size:2rem;margin-top:8px">{{ title }}</h1><p>{{ words|length }} words with pronunciation, Darija translation and examples.</p></div>
+  {% set missing = words|rejectattr('key', 'in', owned)|map(attribute='key')|list %}
+  {% if missing %}<button class="btn primary lg" data-add-words="{{ missing|join(',') }}">Add {{ missing|length }} words to my deck</button>{% else %}<span class="badge sage">All words are in your deck</span>{% endif %}
+</div>
+<div class="words">
+  {% for w in words %}
+  <div class="word">
+    <div class="w"><span>{{ w.word }} <span class="pos">{{ w.pos }}</span></span><span class="row">{{ say(w.word) }}</span></div>
+    {% if show_darija %}<div class="darija">{{ w.darija }}</div>{% endif %}
+    <div class="def">{{ w.definition }}</div>
+    <div class="exs">{{ w.example }} {{ say(w.example, True) }}</div>
+    {% if w.synonyms %}<div class="small faint">Synonyms: {{ w.synonyms }}</div>{% endif %}
+    {% if w.antonyms %}<div class="small faint">Opposite: {{ w.antonyms }}</div>{% endif %}
+    {% if w.key not in owned %}<button class="btn sm ghost" data-add-words="{{ w.key }}" style="justify-self:start;margin-top:6px">Add to deck</button>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

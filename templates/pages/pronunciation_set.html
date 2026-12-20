@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "partials/widgets.html" import speak_box %}
+{% block title %}{{ p.title }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('pages.pronunciation') }}">Pronunciation</a> / {{ p.title }}{% endblock %}
+{% block content_class %}narrow{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ p.title }}</h1>
+  <p>Listen at normal speed, then slowly. Record yourself and repeat each item until you reach at least 80%.</p>
+</div>
+<section class="panel" style="margin-bottom:24px">
+  <h3>How to make this sound</h3>
+  <p class="darija" style="margin:0">{{ p.darija }}</p>
+</section>
+<div class="stack">
+  {% for item in p['items'] %}{{ speak_box(item, 'pronunciation', p.id) }}{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/practice.js') }}"></script>{% endblock %}

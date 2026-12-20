@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block bare %}
+<div class="auth">
+  {% include "partials/auth_art.html" %}
+  <div class="auth-form">
+    <form method="post" novalidate>
+      <h2>Create your account</h2>
+      <p class="muted">Your data stays in a database on your own computer.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flashes">{% for cat, m in messages %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" value="{{ form.name }}" autocomplete="given-name" required autofocus></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="email" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required><p class="help">At least 8 characters.</p></div>
+      <div class="field"><label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" autocomplete="new-password" required></div>
+      <button class="btn primary lg" style="width:100%">Create account</button>
+      <p class="small muted" style="margin-top:16px">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>Charts.dimLine(document.getElementById("auth-dim"), {percent: 38, certified: ["A0","A1"], working: "A2", who: "Example learner"});</script>{% endblock %}

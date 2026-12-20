@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Grammar center{% endblock %}
+{% block crumbs %}Grammar center{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Grammar center</h1>
+  <p>{{ topics|length }} topics from the verb <em>to be</em> to mixed conditionals. Each one has a Darija explanation, structure, examples, common mistakes and exercises. Mastery updates every time you practise.{% if avg is not none %} Your average mastery: {{ avg|round|int }}%.{% endif %}</p>
+</div>
+{% for lvl in LEVELS %}
+<section class="module">
+  <div class="module-head"><h2>{{ lvl }}: {{ LEVEL_INFO[lvl].name }}</h2></div>
+  <div class="lessons">
+    {% for t in topics if t.level == lvl %}
+      {% set m = mastery.get(t.id) %}
+      <a class="lesson-row" href="{{ url_for('pages.grammar_topic', topic_id=t.id) }}">
+        <span class="idx">{{ loop.index }}</span>
+        <span><span class="t">{{ t.title }}</span><br><span class="m">{{ t.summary|truncate(110) }}</span></span>
+        <span>{% if m %}<span class="badge {{ 'sage' if m.mastery >= 75 else 'saffron' if m.mastery >= 60 else 'danger' }}">{{ m.mastery|round|int }}% mastery</span>{% else %}<span class="small faint">Not practised</span>{% endif %}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

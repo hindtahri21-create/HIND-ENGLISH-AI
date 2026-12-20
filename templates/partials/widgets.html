@@ -1,0 +1,81 @@
+{% from "partials/icons.html" import icon %}
+
+{% macro say(text, slow=False, label='Listen') -%}
+<button class="say-btn" type="button" data-say="{{ text }}" {% if slow %}data-slow="1"{% endif %} aria-label="{{ label }}{{ ' slowly' if slow }}" title="{{ 'Slow' if slow else 'Normal speed' }}">{{ icon('slow' if slow else 'play') }}</button>
+{%- endmacro %}
+
+{% macro speak_box(target, kind='speaking', item='') -%}
+<div class="speak-box" data-target="{{ target }}" data-kind="{{ kind }}" data-item="{{ item }}">
+  <div class="row between">
+    <span class="target">{{ target }}</span>
+    <span class="row">{{ say(target) }}{{ say(target, True) }}</span>
+  </div>
+  <div class="row">
+    <button class="btn mic" type="button" aria-pressed="false">{{ icon('mic') }} Record</button>
+    <span class="transcript" aria-live="polite"></span>
+  </div>
+  <form class="type-fallback row" hidden><input type="text" placeholder="Type what you said"><button class="btn sm">Check</button></form>
+  <div class="result" aria-live="polite"></div>
+</div>
+{%- endmacro %}
+
+{% macro free_speak(prompt) -%}
+<div class="speak-box free-speak">
+  <span class="target">{{ prompt }}</span>
+  <div class="row">
+    <button class="btn mic" type="button">{{ icon('mic') }} Answer by voice</button>
+    <span class="transcript" aria-live="polite"></span>
+  </div>
+  <form class="type-fallback row" hidden><input type="text" placeholder="Type your answer"><button class="btn sm">Check</button></form>
+  <div class="result" aria-live="polite"></div>
+</div>
+{%- endmacro %}
+
+{% macro exercise(ex, idx) -%}
+{% if ex[0] == 'mc' %}
+<div class="mc-inline sub" data-answer="{{ ex[3] }}" data-explain="{{ ex[4] }}" data-skill="">
+  <div style="font-weight:500">{{ ex[1] }}</div>
+  <div class="mcq">{% for o in ex[2] %}<button type="button" class="opt"><span class="k">{{ 'ABCD'[loop.index0] }}</span><span>{{ o }}</span></button>{% endfor %}</div>
+  <div class="feedback" aria-live="polite"></div>
+</div>
+{% else %}
+<div class="fill-inline sub" data-accepted='{{ ex[2]|tojson }}' data-explain="{{ ex[3] }}">
+  <div style="font-weight:500">{{ ex[1] }}</div>
+  <p class="help">{{ 'Write the corrected sentence.' if ex[0] == 'fix' else 'Type the missing word(s).' }}</p>
+  <form class="row" style="margin-top:8px"><input type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:200px"><button class="btn">Check</button></form>
+  <div class="feedback" aria-live="polite"></div>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro grammar_body(g, show_darija) -%}
+{% if show_darija %}<div class="darija explain">{{ g.darija }}</div>{% endif %}
+<p class="{{ 'muted' if show_darija }}">{{ g.summary }}</p>
+<h4>When to use it</h4>
+<ul class="{{ 'darija' if show_darija }}" style="{{ 'padding-right:20px' if show_darija else '' }}">{% for u in g.usage %}<li>{{ u }}</li>{% endfor %}</ul>
+<h4>Structure</h4>
+<ul class="structure">{% for s in g.structure %}<li>{{ s }}</li>{% endfor %}</ul>
+{%- endmacro %}
+
+{% macro examples_block(g, show_darija) -%}
+{% for label, items in [('Positive', g.positive), ('Negative', g.negative), ('Questions', g.questions)] %}
+  {% if items %}
+  <div class="ex-group">
+    <h4>{{ label }}</h4>
+    <div class="examples">
+      {% for en, ar in items %}
+      <div class="example">{{ say(en) }}<span class="en">{{ en }}</span>{% if show_darija %}<span class="ar darija">{{ ar }}</span>{% else %}<span></span>{% endif %}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+{% endfor %}
+{% if g.mistakes %}
+<h4>Common mistakes</h4>
+<div class="stack">
+  {% for wrong, right, why in g.mistakes %}
+  <div class="mistake"><span><span class="wrong">{{ wrong }}</span> → <span class="right">{{ right }}</span></span><span class="small darija">{{ why }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}

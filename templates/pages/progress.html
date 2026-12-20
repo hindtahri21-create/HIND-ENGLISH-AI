@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+{% block crumbs %}Progress{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Progress report</h1>
+  <p>Eight skills tracked separately, a weekly report and a plan for the next seven days built from your results.</p>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2 style="font-size:1.05rem">Estimated progress toward B2</h2><span class="small muted">{{ b2 }}%</span></div>
+  <div class="dimline" id="dim"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h3>This week</h3><span class="small muted">Compared with the 7 days before</span></div>
+  <div class="stats-strip" style="background:transparent">
+    <div class="stat"><span class="v">{{ report.xp }} XP</span><span class="k">Earned</span><span class="d">{{ '+' if report.xp >= report.xp_prev }}{{ report.xp - report.xp_prev }} vs last week</span></div>
+    <div class="stat"><span class="v">{{ report.active_days }} / 7</span><span class="k">Active days</span></div>
+    <div class="stat"><span class="v">{{ report.lessons }}</span><span class="k">Lessons completed</span></div>
+    <div class="stat"><span class="v">{{ report.reviews }}</span><span class="k">Words reviewed</span><span class="d">{{ report.mistakes }} mistakes logged</span></div>
+  </div>
+  {% if report.top_mistakes %}<p class="small muted" style="margin:16px 0 0">Most frequent mistakes this week: {% for label, n in report.top_mistakes %}{{ label }} ({{ n }}){{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+  {% if report.improvements %}<p class="small muted" style="margin:8px 0 0">Change over the last two weeks: {% for i in report.improvements[:4] %}{{ i.label }} {{ '+' if i.delta >= 0 }}{{ i.delta }}{{ ', ' if not loop.last }}{% endfor %} points.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h3>Your plan for the next 7 days</h3><span class="small muted">Rebuilt every time your results change</span></div>
+  <div class="plan">
+    {% for d in plan %}
+    <div class="plan-day {{ 'today' if loop.index0 == 0 }}" data-day="{{ d.day }}">
+      <h4>{{ d.day[:3] }} <span class="faint">{{ d.total }} min</span></h4>
+      {% for t in d.tasks %}<a href="{{ t.url }}">{{ t.title }}</a>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="grid g-2">
+  <section class="panel">
+    <h3>Skills now</h3>
+    <div class="skills">
+      {% for key, label in skill_labels.items() %}{% set s = scores[key] %}
+      <div class="skill-row"><span>{{ label }}</span>
+        <div class="bar"><span class="{{ 'low' if s is not none and s < 60 else 'mid' if s is not none and s < 75 else 'high' }}" style="width:{{ s or 0 }}%"></span><i></i></div>
+        <span class="num {{ 'na' if s is none }}">{{ s|round|int ~ '%' if s is not none else 'n/a' }}</span></div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <h3>Skill history (weekly averages)</h3>
+    <div class="chart" id="hist"></div>
+  </section>
+</div>
+
+<div class="grid g-2" style="margin-top:24px">
+  <section class="panel">
+    <h3>Weak points</h3>
+    {% if weaknesses %}<ul class="list-plain">{% for w in weaknesses[:8] %}<li class="weak-item"><strong>{{ w.title }}</strong><span>{{ w.detail }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted small">No weak points detected.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h3>Strengths and repeated mistakes</h3>
+    {% if strengths %}<p>{% for s in strengths %}<span class="badge sage">{{ s.label }} {{ s.score|round|int }}%</span> {% endfor %}</p>{% else %}<p class="muted small">Strengths appear when a skill stays above 75%.</p>{% endif %}
+    {% if recurring %}
+    <ul class="list-plain">
+      {% for m in recurring %}
+      <li><div class="row between"><strong class="small">{{ m.label }}</strong><span class="badge danger">{{ m.count }}x</span></div>
+        <span class="small muted">“{{ (m.example.original or '')|truncate(70) }}” → “{{ (m.example.corrected or '')|truncate(70) }}”</span></li>
+      {% endfor %}
+    </ul>
+    <a class="btn sm" href="{{ url_for('pages.tutor', mode='revision') }}">Fix them in revision mode</a>
+    {% else %}<p class="muted small">No open mistakes.</p>{% endif %}
+  </section>
+</div>
+
+<div class="grid g-2" style="margin-top:24px">
+  <section class="panel">
+    <h3>Grammar mastery by topic</h3>
+    {% if grammar %}
+    <div class="skills">{% for g in grammar[:12] %}
+      <div class="skill-row"><a href="{{ url_for('pages.grammar_topic', topic_id=g.id) }}">{{ g.title|truncate(24) }}</a>
+        <div class="bar"><span class="{{ 'low' if g.mastery < 60 else 'mid' if g.mastery < 75 else 'high' }}" style="width:{{ g.mastery }}%"></span><i></i></div>
+        <span class="num">{{ g.mastery|round|int }}%</span></div>
+    {% endfor %}</div>
+    {% else %}<p class="muted small">Practise grammar to see mastery per topic.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h3>Activity, last 30 days</h3>
+    <div class="chart" id="xp30"></div>
+    <h3 style="margin-top:24px">Pronunciation</h3>
+    {% if pron %}<div class="chart" id="pron"></div>{% else %}<p class="muted small">No pronunciation attempts yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+  Charts.dimLine(document.getElementById("dim"), {percent: {{ b2 }}, certified: {{ current_user.certified_levels|tojson }}, working: "{{ current_user.working_level }}"});
+  const series = {{ series|tojson }}, labels = {{ skill_labels|tojson }};
+  const keys = ["grammar", "vocabulary", "listening", "speaking", "reading", "writing"];
+  Charts.lineChart(document.getElementById("hist"), {{ hist_labels|tojson }}, keys.map(k => ({name: labels[k], values: series[k]})), {height: 220, label: "Weekly skill averages"});
+  const xp = {{ xp30|tojson }};
+  Charts.barChart(document.getElementById("xp30"), xp.map((d, i) => ({label: i % 5 === 0 ? d.date.slice(8) : "", value: d.xp})), {goal: {{ current_user.daily_goal_xp }}, height: 140, label: "XP per day"});
+  {% if pron %}const pr = {{ pron|tojson }};
+  Charts.lineChart(document.getElementById("pron"), pr.map(p => p.date), [{name: "Score", values: pr.map(p => p.score)}], {height: 150, label: "Pronunciation scores"});{% endif %}
+  const today = new Date().toLocaleDateString("en-US", {weekday: "long"});
+  document.querySelectorAll(".plan-day").forEach(d => d.classList.toggle("today", d.dataset.day === today));
+</script>
+{% endblock %}
