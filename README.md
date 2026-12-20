@@ -20,7 +20,7 @@ A personal English teacher that takes a Moroccan Darija speaker from absolute be
 
 The `docs/` folder is a phone version of the app, published with GitHub Pages:
 
-**https://hindtahri21-create.github.io/hind-english-ai/**
+**https://hindtahri21-create.github.io/HIND-ENGLISH-AI/**
 
 - **Add it to your home screen.** On iPhone: open the link in **Safari**, then **Share › Add to Home Screen**. On Android: open it in **Chrome**, then **⋮ › Add to Home screen**.
 - **What it includes:** the same 50 lessons, grammar, vocabulary with spaced repetition, quizzes, end-of-level exams with the same pass rules, listening, speaking, the offline teacher and progress tracking.
